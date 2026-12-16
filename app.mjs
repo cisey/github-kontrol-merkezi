@@ -1,4 +1,4 @@
-import {GitHubClient,runState,labels,filterRepos,summarize,countStates,branchPaths,actionFresh,readSavedActions,saveActions,comparePath,documentPath,decodeDocument} from './core.mjs?v=0.3.0';
+import {GitHubClient,runState,labels,filterRepos,summarize,countStates,branchPaths,actionFresh,readSavedActions,saveActions,comparePath,documentPath,decodeDocument,auditFiles,healthChecks} from './core.mjs?v=0.4.0';
 const $=id=>document.getElementById(id),client=new GitHubClient();let repos=[],states={},generation=0,scanning=false,detailGeneration=0,report='',activeOwner='';const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};function link(text,url){const a=el('a',text);try{const u=new URL(url);if(u.protocol==='https:'&&u.hostname==='github.com'){a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';}}catch{}return a;}function note(t){$('notice').textContent=t+(client.remaining===null?'':` · Kalan API isteği: ${client.remaining}`);}function storage(){try{return localStorage;}catch{return null;}}function visible(){return filterRepos(repos,$('search').value,$('filter').value,states);}function date(s){return s?new Date(s).toLocaleString('tr-TR'):'Bilinmiyor';}function render(){const m=$('metrics');m.replaceChildren();const counts=countStates(repos,states);for(const [key,label] of [['all','Depo'],['success','Başarılı'],['failure','Başarısız'],['running','Devam eden'],['empty','Kayıt yok'],['unknown','Taranmadı'],['other','Diğer'],['error','Hata']]){const box=el('button',undefined,'metric '+key);box.type='button';box.dataset.state=key;box.setAttribute('aria-pressed',String($('filter').value===key));box.setAttribute('aria-label',label+': '+counts[key]);box.append(el('b',counts[key]),el('small',label));box.onclick=()=>{$('filter').value=key;render();};m.append(box);}const list=$('repos');list.replaceChildren();for(const r of visible()){const state=states[r.full_name]||{state:'unknown'},card=el('article',undefined,'repo'),top=el('div',undefined,'repo-top');top.append(el('strong',r.name),el('span',labels[state.state],`status ${state.state}`));card.append(top);if(r.description)card.append(el('p',r.description,'muted description'));card.append(el('p',`${r.language||'Dil belirtilmemiş'} · ${r.default_branch} · ${r.archived?'Arşiv · ':''}Son push: ${date(r.pushed_at)}`,'muted'));if(state.checkedAt)card.append(el('p',(state.saved?'Saklanan sonuç · ':'Son sorgu · ')+date(state.checkedAt)+(actionFresh(r,state)?'':' · Güncelleme önerilir'),'muted'));if(state.run)card.append(el('p',`${state.run.name} · ${state.run.head_branch} · ${date(state.run.updated_at)}`,'muted'));if(state.error)card.append(el('p',state.error,'muted'));const links=el('div',undefined,'links'),b=el('button','Detay / devir');b.onclick=()=>details(r);links.append(b,link('Depo',r.html_url),link('Actions',r.html_url+'/actions'));if(state.run)links.append(link('Son çalışma',state.run.html_url));card.append(links);list.append(card);}if(!list.children.length)list.append(el('p','Gösterilecek depo yok.','muted'));}
 async function load(force=false){const g=++generation;scanning=false;$('stop').disabled=true;$('scan').disabled=true;$('scan-all').disabled=true;const owner=$('owner').value.trim();note('Depolar yükleniyor…');repos=[];states={};render();try{const result=await client.repos(owner,force);if(g!==generation)return;repos=result.repos;activeOwner=owner;states=readSavedActions(storage(),owner,repos);note(`${repos.length} depo bulundu${result.truncated?' (ilk 2000 kayıt)':''}.`);}catch(e){if(g===generation)note(e.message);}finally{if(g===generation){$('scan').disabled=!repos.length;$('scan-all').disabled=!repos.length;render();}}}
 async function scan(force=false){
@@ -27,12 +27,16 @@ async function details(r){
   const n=++request,branch=select.value;report='';$('copy').disabled=true;$('copy-status').textContent='';content.replaceChildren(el('p','Dal verileri alınıyor…'));
   const current=()=>g===detailGeneration&&n===request;
   const d={branch,branches,head:null};
-  for(const [key,path] of Object.entries({...branchPaths(r.full_name,branch),releases:prefix+'/releases?per_page=5'})){if(!current())return;d[key]=await readArray(path,key);}
-  if(!current())return;
+  const paths=branchPaths(r.full_name,branch);
+  d.commits=await readArray(paths.commits,'commits');if(!current())return;
   d.head=d.commits?.[0]?.sha||null;
+  for(const [key,path] of Object.entries({runs:paths.runs,docs:d.head?prefix+'/contents?ref='+encodeURIComponent(d.head):null,releases:prefix+'/releases?per_page=5'})){if(!current())return;d[key]=path?await readArray(path,key):null;}
+  if(!current())return;
+  d.health=healthChecks(r,d);
   content.replaceChildren(el('p','Dal ucu: '+(d.head?.slice(0,12)||'Doğrulanamadı'),'muted'),link('Dalı GitHub üzerinde aç',r.html_url+'/tree/'+encodeURIComponent(branch)));
   const recent=d.runs?.[0];const status=d.runs===null?'error':runState(recent);const state=el('p','Son Actions: '+labels[status],'status '+status);state.id='branch-status';content.append(state);
   if(recent){content.append(el('p','Actions commit: '+(recent.head_sha?.slice(0,12)||'Bilinmiyor'),'muted'));if(d.head&&recent.head_sha&&d.head!==recent.head_sha)content.append(el('p','Son Actions dalın güncel commitinden farklı.','muted'));content.append(link('Son çalışmayı aç',recent.html_url));}
+  const health=el('details',undefined,'health');health.append(el('summary','Proje sağlık kontrolleri'));health.append(el('p','Sınırlı göstergelerdir; güvenlik veya tam test denetimi değildir.','muted'));for(const h of d.health){const line=el('div',undefined,'health-line');line.append(el('span',h.name),el('span',h.reason,'health-'+h.state));health.append(line);}content.append(health);
   section(content,'Son commitler (seçilen dal)',d.commits,x=>x.sha.slice(0,8)+' · '+(x.commit?.message?.split('\n')[0]||''));
   section(content,'Son 10 Actions (seçilen dal)',d.runs,x=>x.name+' · '+labels[runState(x)]+' · '+(x.conclusion||x.status));
   section(content,'Sürümler (depo genelinde, ilk 5)',d.releases,x=>x.tag_name);
@@ -43,9 +47,42 @@ async function details(r){
    compare.onclick=async()=>{compare.disabled=true;output.textContent='Karşılaştırılıyor…';try{const c=await client.get(comparePath(r.full_name,r.default_branch,branch),{force:true});if(!current())return;if(!['ahead','behind','diverged','identical'].includes(c.status)||!Number.isInteger(c.ahead_by)||!Number.isInteger(c.behind_by)||c.ahead_by<0||c.behind_by<0)throw Error('Beklenmeyen karşılaştırma yanıtı');d.comparison={base:r.default_branch,head:branch,status:c.status,ahead:c.ahead_by,behind:c.behind_by};output.textContent=r.default_branch+' → '+branch+' · '+c.ahead_by+' ileri / '+c.behind_by+' geri commit · '+({ahead:'İleride',behind:'Geride',diverged:'Ayrışmış',identical:'Aynı'}[c.status]);refreshReport();}catch(e){if(current()){delete d.comparison;output.textContent='Karşılaştırma alınamadı: '+e.message;refreshReport();}}finally{if(current())compare.disabled=false;}};
   }
   d.documentTexts=[];
-  if(Array.isArray(d.docs)){for(const x of d.docs){const line=el('div',undefined,'doc-line'),read=el('button','Oku'),preview=el('pre');preview.hidden=true;line.append(link(x.name,x.html_url),read);content.append(line,preview);read.disabled=!d.head;read.onclick=async()=>{if(!preview.hidden){preview.hidden=true;read.textContent='Oku';return;}const existing=d.documentTexts.find(y=>y.name===x.name);if(existing){preview.hidden=false;read.textContent='Gizle';return;}read.disabled=true;preview.hidden=false;preview.textContent='Belge alınıyor…';try{const raw=await client.get(documentPath(r.full_name,x.path||x.name,d.head));if(!current())return;const doc=decodeDocument(raw);d.documentTexts.push({name:x.name,ref:d.head,...doc});preview.textContent=doc.text+(doc.truncated?'\n[Önizleme kısaltıldı.]':'');read.textContent='Gizle';refreshReport();}catch(e){if(current()){preview.textContent='Belge okunamadı: '+e.message;read.textContent='Tekrar dene';preview.hidden=true;const err=el('p',e.message,'muted');line.after(err);}}finally{if(current())read.disabled=false;}};}}
+  function attachDoc(root,x){
+   const path=x.path||x.name,line=el('div',undefined,'doc-line'),read=el('button','Oku'),preview=el('pre');preview.hidden=true;
+   const source=r.html_url+'/blob/'+encodeURIComponent(d.head||branch)+'/'+path.split('/').map(encodeURIComponent).join('/');
+   line.append(link(path,source),read);root.append(line,preview);read.disabled=!d.head;
+   read.onclick=async()=>{
+    if(!preview.hidden){preview.hidden=true;read.textContent='Oku';return;}
+    const existing=d.documentTexts.find(y=>y.name===path);
+    if(existing){preview.hidden=false;read.textContent='Gizle';return;}
+    read.disabled=true;preview.hidden=false;preview.textContent='Belge alınıyor…';
+    try{const raw=await client.get(documentPath(r.full_name,path,d.head));if(!current())return;const doc=decodeDocument(raw);d.documentTexts.push({name:path,ref:d.head,...doc});preview.textContent=doc.text+(doc.truncated?'\n[Önizleme kısaltıldı.]':'');read.textContent='Gizle';refreshReport();}
+    catch(e){if(current()){preview.textContent='Belge okunamadı: '+e.message;read.textContent='Gizle';}}
+    finally{if(current())read.disabled=false;}
+   };
+  }
+  if(Array.isArray(d.docs))for(const x of d.docs)attachDoc(content,x);
+  const audit=el('details',undefined,'health');audit.append(el('summary','Bağımsız denetim / kabul belgeleri'));
+  audit.append(el('p','Dosya adı ve yoluna göre keşif yapılır. Bir raporun varlığı denetimin başarılı olduğunu kanıtlamaz.','muted'));
+  const auditButton=el('button','Denetim belgelerini bul'),auditResult=el('div');auditResult.id='audit-result';auditButton.disabled=!d.head;audit.append(auditButton,auditResult);content.append(audit);
+  auditButton.onclick=async()=>{
+   auditButton.disabled=true;auditResult.replaceChildren(el('p','Commit dosya ağacı okunuyor…'));
+   try{
+    const commit=await client.get(prefix+'/git/commits/'+encodeURIComponent(d.head));if(!current())return;
+    const treeSha=commit?.tree?.sha;if(typeof treeSha!=='string'||!treeSha)throw Error('Commit ağacı doğrulanamadı.');
+    const tree=await client.get(prefix+'/git/trees/'+encodeURIComponent(treeSha)+'?recursive=1');if(!current())return;
+    d.audit=auditFiles(tree);
+    auditResult.replaceChildren(el('p',d.audit.files.length+' belge gösteriliyor'+(d.audit.partial?' · Kısmi liste':'')+'.','muted'));
+    for(const x of d.audit.files)attachDoc(auditResult,x);
+    if(!d.audit.files.length)auditResult.append(el('p',d.audit.partial?'Kısmi ağaçta eşleşme yok; başka belge olabilir.':'Dosya adı ölçütüne uyan belge bulunmadı.','muted'));
+    refreshReport();
+   }catch(e){if(current()){delete d.audit;auditResult.replaceChildren(el('p','Denetim dizini alınamadı: '+e.message,'muted'));auditButton.disabled=false;refreshReport();}}
+  };
   refreshReport();
  }
  select.onchange=showBranch;await showBranch();
 }
 $('owner-form').onsubmit=e=>{e.preventDefault();load(true);};$('search').oninput=render;$('filter').onchange=render;$('scan').onclick=()=>scan(false);$('scan-all').onclick=()=>scan(true);$('stop').onclick=()=>{scanning=false;$('stop').disabled=true;};$('close').onclick=()=>$('details').close();$('details').addEventListener('close',()=>{detailGeneration++;});$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report);$('copy-status').textContent='Özet kopyalandı.';}catch{$('copy-status').textContent='Kopyalama izni yok. Özeti aşağıdan seçebilirsiniz.';const t=el('textarea');t.value=report;t.rows=10;$('copy-status').append(t);t.select();}};function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('gkm-theme',t);}catch{}}let initial=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{initial=localStorage.getItem('gkm-theme')||initial;}catch{}theme(initial);$('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');load();
+function connectivity(){ $('offline-notice').hidden=navigator.onLine; }
+addEventListener('online',connectivity);addEventListener('offline',connectivity);connectivity();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PWA kaydı başarısız:',e));

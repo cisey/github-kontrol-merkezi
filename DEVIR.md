@@ -12,3 +12,6 @@ Detay ekranında ilk 100 dal, varsayılan dal otomatik seçilir; commit/Actions/
 
 ## v0.3.0
 v0.2.0 CI başarılı. Akıllı tarama saklanan Actions sonucunu ancak push ve süre koşulu sağlanırsa atlar; tümünü yenile zorla sorgular. localStorage yalnız public Actions özeti, anahtar yok. Sonuç 24 saatten eskiyse geri yüklenmez. Dal karşılaştırması varsayılan dala göre canlı; belge içeriği seçili dalın commit SHA'sından ve sınırlı uzunlukta okunur. Rapor alıntıları veri olarak işaretlenir. CI ve canlı kabul bekliyor. Sonraki: denetim dizini, sağlık kontrolü, PWA, API hata ve erişilebilirlik denetimi.
+
+## v0.4.0
+v0.3.0 CI geçti. Sağlık kontrolleri puan üretmez; bilinmeyen, dikkat ve mevcut sinyaller ayrılır. Denetim dizini kullanıcı isteğiyle seçilen commitin tree SHA üzerinden okunur, kısmi sonuç belirtilir. Belge içeriği seçilen committen alınır. PWA yalnız aynı scope statik kabuğu önbelleğe alır, API isteklerini yakalamaz. Gerçek cihaz kurulum ve yeni CI kabulü bekliyor. Sırada offline depo listesi, Pages/yayın kontrolü, dış kod lisans denetimi ve bağımsız teknik denetim.

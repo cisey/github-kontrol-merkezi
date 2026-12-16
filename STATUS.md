@@ -16,3 +16,6 @@ Android Chrome ekran görüntüsünde `Illegal invocation` hatası görüldü. V
 
 ## v0.3.0
 v0.2.0 CI 49781161243 başarılı. Yeni: hesap bazında 24 saatlik public Actions sonuç deposu, başarılı/başarısız vb. son sorgu zamanı, 5 dk akıllı tarama (çalışan iş 30 sn), push değişimi ile yenileme, tümünü yenile seçeneği. Dal karşılaştırması isteğe bağlı; devir belgeleri seçili commit SHA üzerinden UTF-8 olarak okunur (100 KB üst sınır, 12.000 karakter önizleme ve rapor). Yeni testler CI bekliyor. Gerçek API ve mobil kabul henüz yapılmadı. Depo listesi her açılışta canlı alınır; offline PWA henüz yok.
+
+## v0.4.0
+v0.3.0 CI 49781683147 başarılı. Yeni: seçili commit SHA ile tutarlı kök belge listesi, sınırlı proje sağlık göstergeleri, isteğe bağlı commit dosya ağacı üzerinden denetim/kabul belgeleri keşfi (100 gösterim, kısmi ağaç uyarısı), içeriği rapora ekleme. PWA manifesti, SVG ikonları, sürümlü service worker ve çevrimdışı uygulama kabuğu eklendi. GitHub API çevrimdışı çalışmaz; depo listesi offline saklanmıyor. Yeni CI ve gerçek cihaz PWA kurulum kabulü bekliyor. Denetim belge adı eşleşmesi gerçek denetim sonucu değildir.
