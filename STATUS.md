@@ -28,3 +28,6 @@ v0.5.0 CI 49783786063 başarılı (23 birim ve Chromium). Yeni: seçilen dalın 
 
 ## v0.7.0
 v0.6.0 CI 49784512978 başarılı (27 birim testi, Chromium). Yeni: Depolar/Hareketler/Rust geçişi görünümleri. Hareketler mevcut push ve son Actions zamanlarına göre sıralanır; tam commit geçmişi değildir. Rust keşfi isteğe bağlı ilk 100 dalı sorgular, rust-migration dalı varsa doğrudan dal detayını açar. Yok/kısmi/doğrulanamadı ayrımı; ilerleme yüzdesi uydurulmaz. Çevrimdışı snapshot uyarısı ayrı kalıcı satırda. 2 yeni birim testi ve tarayıcı senaryosu eklendi. Yeni CI ve canlı cihaz kabulü bekliyor.
+
+## v0.8.0
+v0.7.0 CI 49785383763 başarılı (29 birim testi + Chromium). API yolu/origin, depo ve Actions yanıtı doğrulaması; tekrar eden depo kayıtlarını birleştirme, secondary rate limit beklemesi, JSON/ağ hata ayrımı, 120 kayıt bellek sınırı; snapshot ile akıllı tarama sonucu atlanmaması; belge tekrar önizleme ve eski modal yanıt koruması; PWA güncelleme cache bypass ve başarısız navigasyon fallback. 6 yeni birim testi. CI ve gerçek cihaz kabulü bekliyor. Üçüncü taraf kod alınmadı. Bağımsız denetim görev belgesi eklendi.

@@ -24,3 +24,6 @@ Actions iş listesi run ID ve varsa run_attempt ile sorgulanır; kısmi liste be
 
 ## v0.7.0
 v0.6.0 CI geçti. Hareketler yerel mevcut verilerden, ek API isteği olmadan hesaplanır. Rust taraması açık kullanıcı eylemiyle dalları okur; ilk 100 dal sınırı ve hata ayrı gösterilir. Dala git düğmesi detayda ilgili dalı seçer. Snapshot zaman etiketi diğer bildirimlerden bağımsız. v0.7.0 CI bekliyor. Sonraki: harici kaynak lisans incelemesi, güvenilirlik ve bağımsız denetim.
+
+## v0.8.0
+v0.7.0 CI geçti. API client doğrulama ve kota koruması güçlendirildi; yeni CI sonucunu kontrol et. PWA güncelleme davranışı iyileştirildi, çok sürümlü gerçek cihaz geçişi henüz doğrulanmadı. Bağımsız denetim için AUDIT_REQUEST.md kullan. Dış projelerden kod alınmadı, lisans incelemesi açık.
