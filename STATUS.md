@@ -19,3 +19,6 @@ v0.2.0 CI 49781161243 başarılı. Yeni: hesap bazında 24 saatlik public Action
 
 ## v0.4.0
 v0.3.0 CI 49781683147 başarılı. Yeni: seçili commit SHA ile tutarlı kök belge listesi, sınırlı proje sağlık göstergeleri, isteğe bağlı commit dosya ağacı üzerinden denetim/kabul belgeleri keşfi (100 gösterim, kısmi ağaç uyarısı), içeriği rapora ekleme. PWA manifesti, SVG ikonları, sürümlü service worker ve çevrimdışı uygulama kabuğu eklendi. GitHub API çevrimdışı çalışmaz; depo listesi offline saklanmıyor. Yeni CI ve gerçek cihaz PWA kurulum kabulü bekliyor. Denetim belge adı eşleşmesi gerçek denetim sonucu değildir.
+
+## v0.5.0
+v0.4.0 CI 49783319629 başarılı. Favoriler hesap bazında yerel saklanır ve öne alınır; favori filtresi eklendi. Public depo listesi 7 güne kadar saklanır, ağ/kota hatasında veya offline tarihli liste kullanılır. Offline Actions yenileme kapalıdır. Sürüm varlıkları doğrudan GitHub bağlantısı ve boyutla gösterilir. Pages sorgusu isteğe bağlı, 404/403 gibi hatalar doğrulanamadı olarak gösterilir. Yeni birim ve tarayıcı testleri CI bekliyor. Gerçek cihaz kabulü bekliyor.

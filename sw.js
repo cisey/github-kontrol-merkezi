@@ -1,5 +1,5 @@
-const CACHE='gkm-shell-v0.4.0';
-const SHELL=['./','./index.html','./app.mjs?v=0.4.0','./core.mjs?v=0.4.0','./style.css?v=0.4.0','./manifest.webmanifest','./icon-192.svg','./icon-512.svg','./icon-maskable.svg'];
+const CACHE='gkm-shell-v0.5.0';
+const SHELL=['./','./index.html','./app.mjs?v=0.5.0','./core.mjs?v=0.5.0','./style.css?v=0.5.0','./manifest.webmanifest','./icon-192.svg','./icon-512.svg','./icon-maskable.svg'];
 const scope=self.registration.scope,urls=new Set(SHELL.map(p=>new URL(p,scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('gkm-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
