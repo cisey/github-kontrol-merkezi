@@ -12,7 +12,7 @@ export function apiUrl(path){
 }
 function headerInt(headers,name){const value=headers.get(name);if(value===null||!/^\d+$/.test(value))return null;const n=Number(value);return Number.isSafeInteger(n)?n:null;}
 export class GitHubClient{
- constructor({fetcher=globalThis.fetch.bind(globalThis),now=Date.now,quotaStorage=null,withLock=fn=>fn()}={}){this.fetcher=fetcher;this.now=now;this.cache=new Map();this.pending=new Map();this.remaining=null;this.reset=null;this.blockedUntil=0;this.queue=Promise.resolve();this.quotaStorage=quotaStorage;this.withLock=withLock;}
+ constructor({fetcher=globalThis.fetch.bind(globalThis),now=Date.now,quotaStorage=null,withLock=fn=>fn()}={}){this.fetcher=fetcher;this.now=now;this.cache=new Map();this.pending=new Map();this.pendingSince=new Map();this.remaining=null;this.reset=null;this.blockedUntil=0;this.queue=Promise.resolve();this.quotaStorage=quotaStorage;this.withLock=withLock;}
  syncBudget(){try{const q=JSON.parse(this.quotaStorage?.getItem('gkm-api-budget-v1')||'null'),now=this.now();if(!q||!Number.isFinite(q.observed)||q.observed>now||now-q.observed>3600000)return;if(Number.isSafeInteger(q.remaining)&&q.remaining>=0&&Number.isFinite(q.reset)&&q.reset>now){if(this.reset===q.reset&&this.remaining!==null)this.remaining=Math.min(this.remaining,q.remaining);else if(this.reset===null||q.reset>=this.reset){this.remaining=q.remaining;this.reset=q.reset;}}if(Number.isFinite(q.blockedUntil)&&q.blockedUntil>now)this.blockedUntil=Math.max(this.blockedUntil,q.blockedUntil);}catch{}}
  publishBudget(){try{if(this.quotaStorage)this.quotaStorage.setItem('gkm-api-budget-v1',JSON.stringify({remaining:this.remaining,reset:this.reset,blockedUntil:this.blockedUntil,observed:this.now()}));}catch{}}
  budgetReason(bulk=false){const now=this.now();this.syncBudget();if(this.reset!==null&&now>=this.reset){this.remaining=null;this.reset=null;}if(now<this.blockedUntil)return 'API kota sınırı; tekrar: '+new Date(this.blockedUntil).toLocaleString('tr-TR');if(this.remaining===0)return 'API kotası tükendi.';if(bulk&&this.remaining!==null&&this.remaining<=5)return 'Toplu tarama durdu: son 5 API isteği ayrıntılar için ayrıldı.';return null;}
@@ -44,7 +44,7 @@ export class GitHubClient{
    return data;
   }));
   this.queue=p.catch(()=>{});
-  this.pending.set(path,p);try{return await p;}finally{this.pending.delete(path);}
+  this.pending.set(path,p);this.pendingSince.set(path,now);try{return await p;}finally{this.pending.delete(path);this.pendingSince.delete(path);}
  }
  async repos(owner,force=false){
   if(!validOwner(owner))throw Error('Geçersiz GitHub kullanıcı adı');
@@ -57,11 +57,18 @@ export class GitHubClient{
  }
 }
 export function validRepo(r,owner){return !!r&&typeof r.name==='string'&&/^[a-z\d_.-]+$/i.test(r.name)&&r.name!=='.'&&r.name!=='..'&&typeof r.full_name==='string'&&r.full_name.toLowerCase()===(owner+'/'+r.name).toLowerCase()&&r.private!==true&&typeof r.default_branch==='string'&&!!r.default_branch;}
+const runStatuses=['completed','queued','in_progress','requested','waiting','pending'];
+function validRunFields(r){
+ return !!r&&typeof r==='object'&&!Array.isArray(r)&&typeof r.name==='string'&&
+ ['head_branch','head_sha','updated_at','html_url','status','conclusion'].every(k=>r[k]==null||typeof r[k]==='string')&&
+ (r.status==null||runStatuses.includes(r.status))&&
+ (r.id==null||(Number.isSafeInteger(r.id)&&r.id>0))&&
+ (r.run_attempt==null||(Number.isSafeInteger(r.run_attempt)&&r.run_attempt>0));
+}
 export function validatedRuns(data){
- if(!data||!Array.isArray(data.workflow_runs)||data.workflow_runs.some(r=>!r||typeof r.name!=='string'||typeof r.status!=='string'||!['completed','queued','in_progress','requested','waiting','pending'].includes(r.status)||(r.status==='completed'&&typeof r.conclusion!=='string')))throw Error('Beklenmeyen Actions yanıtı');
+ if(!data||!Array.isArray(data.workflow_runs)||data.workflow_runs.some(r=>!validRunFields(r)||!runStatuses.includes(r.status)||(r.status==='completed'&&typeof r.conclusion!=='string')))throw Error('Beklenmeyen Actions yanıtı');
  return data.workflow_runs;
 }
-
 
 export function countStates(repos,states){const result={all:repos.length,success:0,failure:0,running:0,empty:0,unknown:0,other:0,error:0};for(const repo of repos){const state=states[repo.full_name]?.state;if(state&&Object.hasOwn(result,state)&&state!=='all')result[state]++;else result.unknown++;}return result;}
 
@@ -74,12 +81,14 @@ const goodStates=['success','failure','running','empty','other'];
 function recentTime(t,now){return Number.isFinite(t)&&t<=now&&now-t<86400000;}
 function cleanAction(e,now){
  if(!e||typeof e!=='object')return null;
- const good=goodStates.includes(e.state)&&recentTime(e.checkedAt,now);
+ const badRun=e.run!=null&&(!validRunFields(e.run)||(e.run.status!=null&&runState(e.run)!==e.state));
+ const good=goodStates.includes(e.state)&&recentTime(e.checkedAt,now)&&!badRun;
  const attempt=recentTime(e.attemptAt??e.checkedAt,now)?(e.attemptAt??e.checkedAt):null;
  if(!good&&attempt===null)return null;
  const run=good&&e.run&&typeof e.run==='object'?{name:e.run.name,head_branch:e.run.head_branch,head_sha:e.run.head_sha,updated_at:e.run.updated_at,html_url:e.run.html_url,status:e.run.status,conclusion:e.run.conclusion}:null;
- const result=good?{state:e.state,checkedAt:e.checkedAt,resultAt:e.resultAt??e.checkedAt,pushedAt:e.pushedAt,run}:{state:'error'};
+ const result=good?{state:e.state,checkedAt:e.checkedAt,resultAt:recentTime(e.resultAt,now)?e.resultAt:e.checkedAt,pushedAt:e.pushedAt,run}:{state:'error'};
  if(attempt!==null){result.attemptAt=attempt;if(typeof e.error==='string'&&e.error)result.error=e.error.slice(0,400);}
+ if(badRun&&attempt!==null&&!result.error)result.error='Saklanan Actions kaydı geçersiz; yeniden sorgulayın.';
  if(!good&&!result.error)return null;
  return result;
 }

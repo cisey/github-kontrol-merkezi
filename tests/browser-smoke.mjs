@@ -120,7 +120,7 @@ assert.equal(scanCalls,2);
 await page.evaluate(()=>navigator.serviceWorker.ready);
 await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 assert.equal(await page.evaluate(async()=>{const m=await (await fetch('./manifest.webmanifest')).json();return m.display==='standalone'&&m.scope==='./';}),true);
-assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.8.4');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
+assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.8.5');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
 await page.context().setOffline(true);
 await page.reload();
 await page.locator('#offline-notice').waitFor({state:'visible',timeout:10000});
@@ -130,8 +130,8 @@ assert.deepEqual(errors,[]);
 const multi=await browser.newContext({viewport:{width:390,height:844}});
 try{
  const ra={...repo,id:101,name:'Alpha',full_name:'cisey/Alpha',html_url:'https://github.com/cisey/Alpha'},rb={...repo,id:102,name:'Beta',full_name:'cisey/Beta',html_url:'https://github.com/cisey/Beta'},rc={...repo,id:103,name:'Custom',full_name:'other/Custom',html_url:'https://github.com/other/Custom'};
- let failAlpha=false,holdAlpha=false,releaseAlpha,releaseBeta,seenAlpha=false,seenBeta=false,holdBeta=false,alphaCalls=0,betaCalls=0;
- const gateA=new Promise(resolve=>{releaseAlpha=resolve;}),gateB=new Promise(resolve=>{releaseBeta=resolve;});
+ let malformedAlpha=false,failAlpha=false,holdAlpha=false,releaseAlpha,releaseBeta,seenAlpha=false,seenBeta=false,holdBeta=false,alphaCalls=0,betaCalls=0;
+ let gateA=new Promise(resolve=>{releaseAlpha=resolve;});const gateB=new Promise(resolve=>{releaseBeta=resolve;});
  await multi.route('https://api.github.com/**',async route=>{
   const req=route.request(),headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'accept,x-github-api-version','access-control-expose-headers':'x-ratelimit-remaining','x-ratelimit-remaining':'59'};
   if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers});return;}
@@ -142,7 +142,7 @@ try{
    if(isA&&holdAlpha){seenAlpha=true;await gateA;}
    if(!isA&&holdBeta){seenBeta=true;await gateB;}
    if(isA&&failAlpha){await route.fulfill({status:503,headers,json:{message:'temporary'}});return;}
-   await route.fulfill({status:200,headers,json:{workflow_runs:[{id:111,name:'CI',status:'completed',conclusion:'success',head_branch:'main',head_sha:'aaa',html_url:'https://github.com/cisey/Alpha/actions/runs/111'}]}});return;
+   await route.fulfill({status:200,headers,json:{workflow_runs:[{id:111,name:'CI',status:'completed',conclusion:'success',head_branch:'main',head_sha:isA&&malformedAlpha?73:'aaa',html_url:'https://github.com/cisey/Alpha/actions/runs/111'}]}});return;
   }
   await route.fulfill({status:404,headers,json:{}});
  });
@@ -177,6 +177,11 @@ try{
  releaseAlpha();for(let i=0;!seenBeta&&i<250;i++)await new Promise(r=>setTimeout(r,20));assert(seenBeta,'Beta isteği başlamalı');assert.equal(await p1.locator('#stop').isEnabled(),true);assert.doesNotMatch(await p1.locator('#notice').innerText(),/tamamlandı: 1\/1/);releaseBeta();
  await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('tamamlandı: 1/1'));
  assert.equal(alphaCalls,3);assert.equal(betaCalls,3);
+ holdAlpha=false;holdBeta=false;malformedAlpha=true;await p1.locator('#search').fill('');await p1.locator('#scan-all').click();await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('tamamlandı: 2/2')&&document.querySelector('#notice').textContent.includes('Hata: 1'));assert.equal(await p1.locator('#stop').isDisabled(),true);assert.match(await p1.locator('#repos').innerText(),/Beklenmeyen Actions yanıtı/);assert.equal(await p1.locator('#repos .status.stale').count(),1);assert.equal(await p1.locator('#repos .status.success').count(),1);
+ const key='gkm-action-v2:cisey:'+encodeURIComponent('cisey/Alpha');assert.equal(await p1.evaluate(k=>JSON.parse(localStorage.getItem(k)).run.head_sha,key),'aaa');
+ await p1.evaluate(k=>{const x=JSON.parse(localStorage.getItem(k));x.run.head_sha=73;localStorage.setItem(k,JSON.stringify(x));},key);await p1.reload();await p1.locator('#repos article').first().waitFor();assert.match(await p1.locator('#repos').innerText(),/geçersiz|Beklenmeyen Actions yanıtı/);assert.equal(await p1.locator('#scan-all').isEnabled(),true);malformedAlpha=false;await p1.locator('#scan-all').click();await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('tamamlandı: 2/2')&&document.querySelector('#notice').textContent.includes('Hata: 0'));assert.equal(await p1.evaluate(k=>JSON.parse(localStorage.getItem(k)).run.head_sha,key),'aaa');
+ // Same-deposit restart consumes the existing in-flight GET, explicitly disclosed.
+ holdAlpha=true;seenAlpha=false;let releaseSame;const sameGate=new Promise(r=>releaseSame=r);gateA=sameGate;await p1.locator('#search').fill('Alpha');const before=alphaCalls;await p1.locator('#scan-all').click();for(let i=0;!seenAlpha&&i<250;i++)await new Promise(r=>setTimeout(r,20));assert(seenAlpha);await p1.locator('#stop').click();await p1.locator('#scan-all').click();await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Mevcut istek bekleniyor'));assert.equal(alphaCalls,before+1);releaseSame();await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Paylaşılan mevcut istek: 1'));assert.equal(alphaCalls,before+1);holdAlpha=false;
  await p1.locator('#owner').fill('other');await p1.locator('#owner-form button').click();await p1.getByRole('button',{name:'Custom favori'}).waitFor();assert.equal(await p1.locator('#search').inputValue(),'');
  await multi.setOffline(true);await p1.reload();await p1.getByRole('button',{name:'Custom favori'}).waitFor();
  assert.equal(await p1.locator('#owner').inputValue(),'other');
