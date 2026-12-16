@@ -3,3 +3,6 @@ Bağımlılıksız HTML/CSS/JavaScript, REST API yalnız GET. Varsayılan kullan
 
 ## v0.1.1
 Tarayıcıda fetch metot olarak yanlış this ile çağrılıyordu. Varsayılan fetch globalThis'e bağlandı. Yeni bağlam regresyon testi ve Chromium smoke testi eklendi. Canlı telefon kabulü bekleniyor.
+
+## v0.1.2
+Gerçek Android Chrome ile depo keşfi ve Actions taraması doğrulandı. CI 49780028901 geçti. Kompakt arayüzde sayaçlar tüm depoları kapsar, tıklama filtreler; elle Actions taraması taze veri ister. Yeni sürümün CI sonucunu kontrol et. Sonraki iş dal bazlı detay, devir belgelerinin içeriği ve kota optimizasyonu.

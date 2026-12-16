@@ -7,3 +7,6 @@ Android Chrome ekran görüntüsünde `Illegal invocation` hatası görüldü. V
 
 ## Canlı doğrulama
 16 Aralık 2026 13:54: Kullanıcı Android Chrome ekran görüntüsünde 13 depo, kalan 58 API isteği ile gerçek depo yüklemesini doğruladı. CI 49779720128: 9/9 birim testi ve sözdizimi kontrolü geçti; Chromium kurulumu ubuntu-latest (26.04) ile Playwright 1.56.1 uyumsuzluğu nedeniyle başarısız, tarayıcı testi çalışmadı. CI için ubuntu-24.04 sabitlenecek. Actions taraması ve detay ekranının canlı kabulü henüz yok.
+
+## v0.1.2
+16 Aralık 2026 13:56 Android Chrome: 14/14 depo Actions taraması, 11 başarılı, 0 başarısız, 1 devam eden, 2 diğer/kayıt olmayan durum; kalan 42 API isteği. CI 49780028901 başarılı (Ubuntu 24.04, Chromium, taklit API). Yeni sürüm: kompakt üst alan, 8 durum sayacı, sayaçlarla filtreleme, elle Actions taramasında taze istek. Yeni birim ve Chromium kontrolleri eklendi; bu commit için CI ve canlı kabul henüz bekleniyor. Dal bazlı detaylar sonraki aşama.
