@@ -37,3 +37,6 @@ Denetim 8c792563292df6241f6df1e54f0961de4f752eb0, CI 49788153836 başarılı. GK
 
 ## v0.8.2 — bağımsız denetim düzeltme paketi 2
 v0.8.1 birim ve sözdizimi adımları geçti; Chromium henüz doğrulanmadı. GKM-04: tek API kuyruğu, toplu taramada 5 istek rezerv, istek üst sınırı önizlemesi; tek sekme/istemci kapsamı (sekme ve ortak IP genel kotası garanti değil). GKM-06: dal/SHA ve güncellik görünür; farklı SHA veya eskimiş kayıt nötr/uyarı durumu. GKM-07: bilinen endpoint yanıtları cache öncesi doğrulanır, bozuk HTTP 200 cache dışı. GKM-08: karşılaştırma iki sabit commit SHA ile; rapora SHA. Beş yeni birim testi eklendi. CI bekliyor. GKM-11/12/13 ve GKM-10 ekran okuyucu, fiziksel cihaz, bağımsız yeniden kabul açık.
+
+## v0.8.3
+v0.8.1 CI 49793002238: 38 birim ve sözdizimi geçti; Chromium son hesap değiştirme senaryosunda Custom görünürlüğü için zaman aşımı. Önceki arama yeni hesaba taşınıyordu. Hesap değişiminde arama/durum/favori filtresi sıfırlanır. Ortak kuyruk regresyonu sıra beklemesini doğrular; iki gecikmiş çağrı testi sınırlı bekleme kullanır. v0.8.3 CI bekliyor; hiçbir bulgu kapatılmadı.

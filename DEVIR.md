@@ -33,3 +33,6 @@ Bağımsız raporun 13 bulgusu AUDIT_TRACKER.md içinde. İlk paket yüksek veri
 
 ## v0.8.2
 İkinci paket GKM-04/06/07/08 için düzeltme adayı. Tek client kuyruk ve rezerv; başka sekme veya ortak IP harcamasını bilemez. Cache öncesi bilinen uç doğrulama, dal karşılaştırması SHA sabitleme. Yeni CI sonucu kontrol edilmeden bulgu kapatma. GKM-11/12/13 ve ekran okuyucu kabulü açık.
+
+## v0.8.3
+v0.8.1 Chromium başarısızlığı hesap değişiminden kalan filtre nedeniyle; v0.8.3 adayında filtreler hesaplar arası sıfırlanır. Yeni kuyruk testinde ikinci GET ilk tamamlanana kadar beklemelidir, eski tüketici sonuç uygulamamalıdır. Test sonucu bekleniyor.

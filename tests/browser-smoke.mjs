@@ -120,7 +120,7 @@ assert.equal(scanCalls,2);
 await page.evaluate(()=>navigator.serviceWorker.ready);
 await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 assert.equal(await page.evaluate(async()=>{const m=await (await fetch('./manifest.webmanifest')).json();return m.display==='standalone'&&m.scope==='./';}),true);
-assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.8.2');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
+assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.8.3');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
 await page.context().setOffline(true);
 await page.reload();
 await page.locator('#offline-notice').waitFor({state:'visible',timeout:10000});
@@ -177,7 +177,7 @@ try{
  releaseAlpha();for(let i=0;!seenBeta&&i<250;i++)await new Promise(r=>setTimeout(r,20));assert(seenBeta,'Beta isteği başlamalı');assert.equal(await p1.locator('#stop').isEnabled(),true);assert.doesNotMatch(await p1.locator('#notice').innerText(),/tamamlandı: 1\/1/);releaseBeta();
  await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('tamamlandı: 1/1'));
  assert.equal(alphaCalls,3);assert.equal(betaCalls,3);
- await p1.locator('#owner').fill('other');await p1.locator('#owner-form button').click();await p1.getByRole('button',{name:'Custom favori'}).waitFor();
+ await p1.locator('#owner').fill('other');await p1.locator('#owner-form button').click();await p1.getByRole('button',{name:'Custom favori'}).waitFor();assert.equal(await p1.locator('#search').inputValue(),'');
  await multi.setOffline(true);await p1.reload();await p1.getByRole('button',{name:'Custom favori'}).waitFor();
  assert.equal(await p1.locator('#owner').inputValue(),'other');
  assert.match(await p1.locator('#notice').innerText(),/Saklanan depo listesi/);

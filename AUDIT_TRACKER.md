@@ -21,3 +21,5 @@ Denetlenen commit: 8c792563292df6241f6df1e54f0961de4f752eb0. Dot: 13 bulgu, 2 y�
 İlk paket testleri henüz çalıştırılmadı; CI sonucunu ayrıca kaydet. Bu tablo bağımsız kabul raporu değildir.
 
 Paket 2: v0.8.2; ilk paketin birim testleri geçti, Chromium sonucu henüz doğrulanmadı. İkinci paket testleri CI bekliyor.
+
+Paket 3: v0.8.1 CI 49793002238 birim 38/38, Chromium hesap değişimi son senaryosunda başarısız. GKM-09 için hesap değişiminde filtre sıfırlama v0.8.3'e eklendi. GKM-03/04 ortak sıra testi iki istek arasındaki gerçek sıralamayı denetliyor. Son CI bekleniyor.
