@@ -16,3 +16,5 @@ main{padding:12px 12px 20px}header{margin-bottom:10px}h1{font-size:clamp(19px,4.
 .view-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.view-tabs button{min-width:0;min-height:36px;padding:5px;font-size:13px}.view-tabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:650}.activity-row{border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:8px;margin:6px 0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}.activity-row .status{text-align:left;max-width:none}.activity-row .doc-line{flex-wrap:wrap}#snapshot-notice{color:var(--warn)}
 
 .status.stale{color:var(--warn)}#scan-all{white-space:normal;overflow-wrap:anywhere}#repo-controls .line button{min-width:0}
+
+#budget-preview{margin:5px 0 0;font-size:12px}

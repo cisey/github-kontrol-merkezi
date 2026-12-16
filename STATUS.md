@@ -34,3 +34,6 @@ v0.7.0 CI 49785383763 başarılı (29 birim testi + Chromium). API yolu/origin, 
 
 ## v0.8.1 — bağımsız denetim düzeltme paketi 1
 Denetim 8c792563292df6241f6df1e54f0961de4f752eb0, CI 49788153836 başarılı. GKM-01/02/03/05/09 ve GKM-10 odak/ad düzeltmeleri uygulandı; henüz kapatılmadı. Favori depo başına ayrı anahtar ve storage senkronu; Actions son geçerli sonuç/son hata ayrı, depo başına yazım ve Web Locks varsa sıra; tarama kimliği, düğme kapsamı, son owner, odak geri yükleme. Yeni 3 birim ve çok sekmeli Chromium regresyonları CI bekliyor. GKM-04/06/07/08/11/12/13 açık; GKM-10 ekran okuyucu kabulü açık. Web Locks olmayan tarayıcılarda aynı depo için tam atomik yarış önleme garanti değil.
+
+## v0.8.2 — bağımsız denetim düzeltme paketi 2
+v0.8.1 birim ve sözdizimi adımları geçti; Chromium henüz doğrulanmadı. GKM-04: tek API kuyruğu, toplu taramada 5 istek rezerv, istek üst sınırı önizlemesi; tek sekme/istemci kapsamı (sekme ve ortak IP genel kotası garanti değil). GKM-06: dal/SHA ve güncellik görünür; farklı SHA veya eskimiş kayıt nötr/uyarı durumu. GKM-07: bilinen endpoint yanıtları cache öncesi doğrulanır, bozuk HTTP 200 cache dışı. GKM-08: karşılaştırma iki sabit commit SHA ile; rapora SHA. Beş yeni birim testi eklendi. CI bekliyor. GKM-11/12/13 ve GKM-10 ekran okuyucu, fiziksel cihaz, bağımsız yeniden kabul açık.

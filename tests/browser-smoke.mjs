@@ -22,7 +22,7 @@ await page.route('https://api.github.com/**',async route=>{
  else if(path==='/repos/cisey/example/commits'){const rust=url.searchParams.get('sha')==='rust-migration';data=[{sha:rust?'bbbbbbbbbbbb':'aaaaaaaaaaaa',commit:{message:rust?'Rust change':'Main change'}}];}
  else if(path==='/repos/cisey/example/actions/runs'){if(url.searchParams.get('per_page')==='1')scanCalls++;const rust=url.searchParams.get('branch')==='rust-migration';data={workflow_runs:[{id:rust?12:11,run_attempt:2,name:'CI',status:'completed',conclusion:rust?'failure':'success',head_branch:rust?'rust-migration':'main',head_sha:rust?'bbbbbbbbbbbb':'aaaaaaaaaaaa',html_url:'https://github.com/cisey/example/actions/runs/1'}]};}
  else if(path==='/repos/cisey/example/contents'){const rust=url.searchParams.get('ref')==='bbbbbbbbbbbb';data=[{type:'file',name:rust?'DEVIR.md':'README.md',html_url:'https://github.com/cisey/example/blob/'+(rust?'rust-migration/DEVIR.md':'main/README.md')}];}
- else if(path==='/repos/cisey/example/compare/main...rust-migration')data={status:'ahead',ahead_by:3,behind_by:0};
+ else if(path==='/repos/cisey/example/compare/aaaaaaaaaaaa...bbbbbbbbbbbb')data={status:'ahead',ahead_by:3,behind_by:0};
  else if(path==='/repos/cisey/example/contents/DEVIR.md'&&url.searchParams.get('ref')==='bbbbbbbbbbbb'){const b=Buffer.from('Rust kalan görev');data={type:'file',encoding:'base64',size:b.length,content:b.toString('base64')};}
  else if(path==='/repos/cisey/example/git/commits/bbbbbbbbbbbb')data={tree:{sha:'tree-b'}};
  else if(path==='/repos/cisey/example/git/trees/tree-b')data={truncated:false,tree:[{type:'blob',path:'rust/AUDIT_TRACKER.md'}]};
@@ -120,7 +120,7 @@ assert.equal(scanCalls,2);
 await page.evaluate(()=>navigator.serviceWorker.ready);
 await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 assert.equal(await page.evaluate(async()=>{const m=await (await fetch('./manifest.webmanifest')).json();return m.display==='standalone'&&m.scope==='./';}),true);
-assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.8.1');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
+assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.8.2');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
 await page.context().setOffline(true);
 await page.reload();
 await page.locator('#offline-notice').waitFor({state:'visible',timeout:10000});
@@ -170,8 +170,8 @@ try{
  await multi.setOffline(false);
  failAlpha=false;holdAlpha=true;holdBeta=true;
  await p1.locator('#search').fill('Alpha');assert.match(await p1.locator('#scan-all').innerText(),/Görünen 1 depo/);
- await p1.locator('#scan-all').click();while(!seenAlpha)await new Promise(r=>setTimeout(r,20));
- await p1.locator('#stop').click();await p1.locator('#search').fill('Beta');await p1.locator('#scan-all').click();while(!seenBeta)await new Promise(r=>setTimeout(r,20));
+ await p1.locator('#scan-all').click();for(let i=0;!seenAlpha&&i<250;i++)await new Promise(r=>setTimeout(r,20));assert(seenAlpha,'Alpha isteği başlamalı');
+ await p1.locator('#stop').click();await p1.locator('#search').fill('Beta');await p1.locator('#scan-all').click();for(let i=0;!seenBeta&&i<250;i++)await new Promise(r=>setTimeout(r,20));assert(seenBeta,'Beta isteği başlamalı');
  releaseAlpha();await p1.waitForTimeout(100);assert.equal(await p1.locator('#stop').isEnabled(),true);releaseBeta();
  await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('tamamlandı: 1/1'));
  assert.equal(alphaCalls,3);assert.equal(betaCalls,3);

@@ -30,3 +30,6 @@ v0.7.0 CI geçti. API client doğrulama ve kota koruması güçlendirildi; yeni 
 
 ## v0.8.1
 Bağımsız raporun 13 bulgusu AUDIT_TRACKER.md içinde. İlk paket yüksek veri kaybı senaryolarını, tarama kimliğini, filtreli düğme kapsamını, son owner ve odak davranışını hedefler. Önceki 35 birim testi korunuyor; yeni testler eklendi. CI ve yeniden bağımsız denetim bekliyor. Dış lisanslar ve GKM-12 için kullanıcı lisans seçimi yapılmadı. Kalan bulguları atlama.
+
+## v0.8.2
+İkinci paket GKM-04/06/07/08 için düzeltme adayı. Tek client kuyruk ve rezerv; başka sekme veya ortak IP harcamasını bilemez. Cache öncesi bilinen uç doğrulama, dal karşılaştırması SHA sabitleme. Yeni CI sonucu kontrol edilmeden bulgu kapatma. GKM-11/12/13 ve ekran okuyucu kabulü açık.
