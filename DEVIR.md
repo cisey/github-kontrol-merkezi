@@ -9,3 +9,6 @@ Gerçek Android Chrome ile depo keşfi ve Actions taraması doğrulandı. CI 497
 
 ## v0.2.0
 Detay ekranında ilk 100 dal, varsayılan dal otomatik seçilir; commit/Actions/belge sorguları seçilen dala göre yapılır. Sürümler depo geneli. Dal ucu son commit sorgusundan, Actions SHA ayrı. Eski async yanıtlar seçim değişince gösterilmez. CI ve canlı detay doğrulaması bekliyor. Belge içeriği henüz okunmuyor.
+
+## v0.3.0
+v0.2.0 CI başarılı. Akıllı tarama saklanan Actions sonucunu ancak push ve süre koşulu sağlanırsa atlar; tümünü yenile zorla sorgular. localStorage yalnız public Actions özeti, anahtar yok. Sonuç 24 saatten eskiyse geri yüklenmez. Dal karşılaştırması varsayılan dala göre canlı; belge içeriği seçili dalın commit SHA'sından ve sınırlı uzunlukta okunur. Rapor alıntıları veri olarak işaretlenir. CI ve canlı kabul bekliyor. Sonraki: denetim dizini, sağlık kontrolü, PWA, API hata ve erişilebilirlik denetimi.

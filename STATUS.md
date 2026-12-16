@@ -13,3 +13,6 @@ Android Chrome ekran görüntüsünde `Illegal invocation` hatası görüldü. V
 
 ## v0.2.0
 16 Aralık 2026 14:00 Android Chrome: v0.1.2 canlı 14/14, 12 başarılı, 1 başarısız, 1 kayıt yok, kalan 27 API isteği. v0.1.2 CI 49780410571 başarılı. Dal seçimi, seçilen dala ait commit/Actions/kök belgeleri, güncel dal ucu ile son Actions commit farkı, depo geneli sürüm etiketi ve dal kapsamlı devir özeti eklendi. Yeni testler CI bekliyor; canlı detay kabulü henüz yok. Belge içerikleri, dal karşılaştırması ve kota optimizasyonu sonraki iş.
+
+## v0.3.0
+v0.2.0 CI 49781161243 başarılı. Yeni: hesap bazında 24 saatlik public Actions sonuç deposu, başarılı/başarısız vb. son sorgu zamanı, 5 dk akıllı tarama (çalışan iş 30 sn), push değişimi ile yenileme, tümünü yenile seçeneği. Dal karşılaştırması isteğe bağlı; devir belgeleri seçili commit SHA üzerinden UTF-8 olarak okunur (100 KB üst sınır, 12.000 karakter önizleme ve rapor). Yeni testler CI bekliyor. Gerçek API ve mobil kabul henüz yapılmadı. Depo listesi her açılışta canlı alınır; offline PWA henüz yok.
