@@ -1,0 +1,35 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+const mime={html:'text/html',mjs:'text/javascript',css:'text/css'};
+const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;const name=path==='/'?'index.html':path.slice(1);if(!['index.html','app.mjs','core.mjs','style.css'].includes(name)){res.writeHead(404).end();return;}res.writeHead(200,{'content-type':mime[name.split('.').pop()]});res.end(await readFile(new URL('../'+name,import.meta.url)));}catch{res.writeHead(500).end();}});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+let browser;
+try {
+browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const repo={id:1,name:'example',full_name:'cisey/example',html_url:'https://github.com/cisey/example',default_branch:'main',language:'JavaScript',description:'Test',pushed_at:'2026-12-16T09:00:00Z'};
+let calls=0;
+await page.route('https://api.github.com/**',async route=>{
+ const req=route.request(),headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'accept,x-github-api-version','access-control-expose-headers':'x-ratelimit-remaining','x-ratelimit-remaining':'59'};
+ if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers});return;}
+ const path=new URL(req.url()).pathname;
+ let data;
+ if(path==='/users/cisey/repos'){calls++;data=[repo];}
+ else if(path==='/repos/cisey/example/actions/runs')data={workflow_runs:[{name:'CI',status:'completed',conclusion:'success',head_branch:'main',html_url:'https://github.com/cisey/example/actions/runs/1'}]};
+ else{await route.fulfill({status:404,headers,json:{message:'unexpected route'}});return;}
+ await route.fulfill({status:200,headers,json:data});
+});
+await page.goto('http://127.0.0.1:'+server.address().port+'/');
+await page.locator('#repos article').waitFor({timeout:10000});
+assert.match(await page.locator('#notice').innerText(),/1 depo bulundu/);
+assert.equal(calls,1);
+assert.match(await page.locator('#repos').innerText(),/example/);
+await page.locator('#scan').click();
+await page.locator('#repos .status.success').waitFor({timeout:10000});
+assert.match(await page.locator('#repos .status').innerText(),/Başarılı/);
+assert.deepEqual(errors,[]);
+console.log('Chromium: gerçek fetch ile depo yükleme ve Actions taraması geçti (taklit API).');
+} finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}
