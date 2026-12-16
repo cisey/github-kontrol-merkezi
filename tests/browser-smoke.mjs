@@ -15,10 +15,14 @@ let calls=0;
 await page.route('https://api.github.com/**',async route=>{
  const req=route.request(),headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'accept,x-github-api-version','access-control-expose-headers':'x-ratelimit-remaining','x-ratelimit-remaining':'59'};
  if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers});return;}
- const path=new URL(req.url()).pathname;
+ const url=new URL(req.url()),path=url.pathname;
  let data;
  if(path==='/users/cisey/repos'){calls++;data=[repo];}
- else if(path==='/repos/cisey/example/actions/runs')data={workflow_runs:[{name:'CI',status:'completed',conclusion:'success',head_branch:'main',html_url:'https://github.com/cisey/example/actions/runs/1'}]};
+ else if(path==='/repos/cisey/example/branches')data=[{name:'main',commit:{sha:'aaaaaaaaaaaa'}},{name:'rust-migration',commit:{sha:'bbbbbbbbbbbb'}}];
+ else if(path==='/repos/cisey/example/commits'){const rust=url.searchParams.get('sha')==='rust-migration';data=[{sha:rust?'bbbbbbbbbbbb':'aaaaaaaaaaaa',commit:{message:rust?'Rust change':'Main change'}}];}
+ else if(path==='/repos/cisey/example/actions/runs'){const rust=url.searchParams.get('branch')==='rust-migration';data={workflow_runs:[{name:'CI',status:'completed',conclusion:rust?'failure':'success',head_branch:rust?'rust-migration':'main',head_sha:rust?'bbbbbbbbbbbb':'aaaaaaaaaaaa',html_url:'https://github.com/cisey/example/actions/runs/1'}]};}
+ else if(path==='/repos/cisey/example/contents'){const rust=url.searchParams.get('ref')==='rust-migration';data=[{type:'file',name:rust?'DEVIR.md':'README.md',html_url:'https://github.com/cisey/example/blob/'+(rust?'rust-migration/DEVIR.md':'main/README.md')}];}
+ else if(path==='/repos/cisey/example/releases')data=[];
  else{await route.fulfill({status:404,headers,json:{message:'unexpected route'}});return;}
  await route.fulfill({status:200,headers,json:data});
 });
@@ -40,6 +44,16 @@ await page.locator('.metric[data-state="failure"]').click();
 assert.equal(await page.locator('#repos article').count(),0);
 await page.locator('.metric[data-state="all"]').click();
 assert.equal(await page.locator('#repos article').count(),1);
+await page.getByRole('button',{name:'Detay / devir'}).click();
+await page.locator('#branch-status.success').waitFor({timeout:10000});
+assert.match(await page.locator('#branch-content').innerText(),/Main change/);
+await page.locator('#detail-branch').selectOption('rust-migration');
+await page.locator('#branch-status.failure').waitFor({timeout:10000});
+const branchText=await page.locator('#branch-content').innerText();
+assert.match(branchText,/Rust change/);
+assert.match(branchText,/DEVIR.md/);
+assert.doesNotMatch(branchText,/Main change|README.md/);
+assert.equal(await page.locator('#copy').isEnabled(),true);
 assert.deepEqual(errors,[]);
 console.log('Chromium: gerçek fetch ile depo yükleme ve Actions taraması geçti (taklit API).');
 } finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}

@@ -10,3 +10,6 @@ Android Chrome ekran görüntüsünde `Illegal invocation` hatası görüldü. V
 
 ## v0.1.2
 16 Aralık 2026 13:56 Android Chrome: 14/14 depo Actions taraması, 11 başarılı, 0 başarısız, 1 devam eden, 2 diğer/kayıt olmayan durum; kalan 42 API isteği. CI 49780028901 başarılı (Ubuntu 24.04, Chromium, taklit API). Yeni sürüm: kompakt üst alan, 8 durum sayacı, sayaçlarla filtreleme, elle Actions taramasında taze istek. Yeni birim ve Chromium kontrolleri eklendi; bu commit için CI ve canlı kabul henüz bekleniyor. Dal bazlı detaylar sonraki aşama.
+
+## v0.2.0
+16 Aralık 2026 14:00 Android Chrome: v0.1.2 canlı 14/14, 12 başarılı, 1 başarısız, 1 kayıt yok, kalan 27 API isteği. v0.1.2 CI 49780410571 başarılı. Dal seçimi, seçilen dala ait commit/Actions/kök belgeleri, güncel dal ucu ile son Actions commit farkı, depo geneli sürüm etiketi ve dal kapsamlı devir özeti eklendi. Yeni testler CI bekliyor; canlı detay kabulü henüz yok. Belge içerikleri, dal karşılaştırması ve kota optimizasyonu sonraki iş.
