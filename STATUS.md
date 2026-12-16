@@ -31,3 +31,6 @@ v0.6.0 CI 49784512978 başarılı (27 birim testi, Chromium). Yeni: Depolar/Hare
 
 ## v0.8.0
 v0.7.0 CI 49785383763 başarılı (29 birim testi + Chromium). API yolu/origin, depo ve Actions yanıtı doğrulaması; tekrar eden depo kayıtlarını birleştirme, secondary rate limit beklemesi, JSON/ağ hata ayrımı, 120 kayıt bellek sınırı; snapshot ile akıllı tarama sonucu atlanmaması; belge tekrar önizleme ve eski modal yanıt koruması; PWA güncelleme cache bypass ve başarısız navigasyon fallback. 6 yeni birim testi. CI ve gerçek cihaz kabulü bekliyor. Üçüncü taraf kod alınmadı. Bağımsız denetim görev belgesi eklendi.
+
+## v0.8.1 — bağımsız denetim düzeltme paketi 1
+Denetim 8c792563292df6241f6df1e54f0961de4f752eb0, CI 49788153836 başarılı. GKM-01/02/03/05/09 ve GKM-10 odak/ad düzeltmeleri uygulandı; henüz kapatılmadı. Favori depo başına ayrı anahtar ve storage senkronu; Actions son geçerli sonuç/son hata ayrı, depo başına yazım ve Web Locks varsa sıra; tarama kimliği, düğme kapsamı, son owner, odak geri yükleme. Yeni 3 birim ve çok sekmeli Chromium regresyonları CI bekliyor. GKM-04/06/07/08/11/12/13 açık; GKM-10 ekran okuyucu kabulü açık. Web Locks olmayan tarayıcılarda aynı depo için tam atomik yarış önleme garanti değil.

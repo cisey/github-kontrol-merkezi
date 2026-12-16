@@ -120,12 +120,65 @@ assert.equal(scanCalls,2);
 await page.evaluate(()=>navigator.serviceWorker.ready);
 await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 assert.equal(await page.evaluate(async()=>{const m=await (await fetch('./manifest.webmanifest')).json();return m.display==='standalone'&&m.scope==='./';}),true);
-assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.8.0');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
+assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.8.1');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
 await page.context().setOffline(true);
 await page.reload();
 await page.locator('#offline-notice').waitFor({state:'visible',timeout:10000});
 assert.equal(await page.locator('h1').innerText(),'GitHub Kontrol Merkezi');await page.locator('#repos article').waitFor({timeout:10000});assert.match(await page.locator('#notice').innerText(),/Saklanan depo listesi/);assert.equal(await page.locator('#scan').isDisabled(),true);
 await page.context().setOffline(false);
 assert.deepEqual(errors,[]);
+const multi=await browser.newContext({viewport:{width:390,height:844}});
+try{
+ const ra={...repo,id:101,name:'Alpha',full_name:'cisey/Alpha',html_url:'https://github.com/cisey/Alpha'},rb={...repo,id:102,name:'Beta',full_name:'cisey/Beta',html_url:'https://github.com/cisey/Beta'},rc={...repo,id:103,name:'Custom',full_name:'other/Custom',html_url:'https://github.com/other/Custom'};
+ let failAlpha=false,holdAlpha=false,releaseAlpha,releaseBeta,seenAlpha=false,seenBeta=false,holdBeta=false,alphaCalls=0,betaCalls=0;
+ const gateA=new Promise(resolve=>{releaseAlpha=resolve;}),gateB=new Promise(resolve=>{releaseBeta=resolve;});
+ await multi.route('https://api.github.com/**',async route=>{
+  const req=route.request(),headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'accept,x-github-api-version','access-control-expose-headers':'x-ratelimit-remaining','x-ratelimit-remaining':'59'};
+  if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers});return;}
+  const p=new URL(req.url()).pathname;
+  if(p==='/users/cisey/repos'||p==='/users/other/repos'){await route.fulfill({status:200,headers,json:p.includes('/other/')?[rc]:[ra,rb]});return;}
+  if(p.includes('/actions/runs')){
+   const isA=p.includes('/Alpha/');if(isA)alphaCalls++;else betaCalls++;
+   if(isA&&holdAlpha){seenAlpha=true;await gateA;}
+   if(!isA&&holdBeta){seenBeta=true;await gateB;}
+   if(isA&&failAlpha){await route.fulfill({status:503,headers,json:{message:'temporary'}});return;}
+   await route.fulfill({status:200,headers,json:{workflow_runs:[{id:111,name:'CI',status:'completed',conclusion:'success',head_branch:'main',head_sha:'aaa',html_url:'https://github.com/cisey/Alpha/actions/runs/111'}]}});return;
+  }
+  await route.fulfill({status:404,headers,json:{}});
+ });
+ const url='http://127.0.0.1:'+server.address().port+'/',p1=await multi.newPage(),p2=await multi.newPage();
+ await Promise.all([p1.goto(url),p2.goto(url)]);
+ await p1.locator('#repos article').first().waitFor();await p2.locator('#repos article').first().waitFor();
+ const starA=p1.getByRole('button',{name:'Alpha favori'});await starA.focus();await starA.press('Space');
+ assert.equal(await p1.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Alpha favori');
+ await p2.getByRole('button',{name:'Beta favori'}).click();
+ await p1.waitForFunction(()=>document.querySelector('[aria-label="Beta favori"]').getAttribute('aria-pressed')==='true');
+ await p2.waitForFunction(()=>document.querySelector('[aria-label="Alpha favori"]').getAttribute('aria-pressed')==='true');
+ await p1.reload();await p1.locator('#repos article').first().waitFor();
+ assert.equal(await p1.getByRole('button',{name:'Alpha favori'}).getAttribute('aria-pressed'),'true');
+ assert.equal(await p1.getByRole('button',{name:'Beta favori'}).getAttribute('aria-pressed'),'true');
+ await p2.getByRole('button',{name:'Alpha favori'}).click();
+ await p1.waitForFunction(()=>document.querySelector('[aria-label="Alpha favori"]').getAttribute('aria-pressed')==='false');
+ await p1.locator('#scan-all').click();await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('tamamlandı: 2/2'));
+ failAlpha=true;await p1.locator('#scan-all').click();await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Hata: 1'));
+ await p1.reload();await p1.locator('#repos article').first().waitFor();
+ assert.match(await p1.locator('#repos').innerText(),/Son sorgu başarısız: GitHub HTTP 503/);
+ assert.equal(await p1.locator('#repos .status.stale').count(),1);assert.equal(await p1.locator('#repos .status.success').count(),1);
+ await p1.evaluate(()=>navigator.serviceWorker.ready);await p1.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await multi.setOffline(true);await p1.reload();await p1.locator('#repos article').first().waitFor();
+ assert.equal(await p1.locator('#repos .status.stale').count(),1);assert.equal(await p1.locator('#repos .status.success').count(),1);
+ await multi.setOffline(false);
+ failAlpha=false;holdAlpha=true;holdBeta=true;
+ await p1.locator('#search').fill('Alpha');assert.match(await p1.locator('#scan-all').innerText(),/Görünen 1 depo/);
+ await p1.locator('#scan-all').click();while(!seenAlpha)await new Promise(r=>setTimeout(r,20));
+ await p1.locator('#stop').click();await p1.locator('#search').fill('Beta');await p1.locator('#scan-all').click();while(!seenBeta)await new Promise(r=>setTimeout(r,20));
+ releaseAlpha();await p1.waitForTimeout(100);assert.equal(await p1.locator('#stop').isEnabled(),true);releaseBeta();
+ await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('tamamlandı: 1/1'));
+ assert.equal(alphaCalls,3);assert.equal(betaCalls,3);
+ await p1.locator('#owner').fill('other');await p1.locator('#owner-form button').click();await p1.getByRole('button',{name:'Custom favori'}).waitFor();
+ await multi.setOffline(true);await p1.reload();await p1.getByRole('button',{name:'Custom favori'}).waitFor();
+ assert.equal(await p1.locator('#owner').inputValue(),'other');
+ assert.match(await p1.locator('#notice').innerText(),/Saklanan depo listesi/);
+}finally{await multi.close();}
 console.log('Chromium: gerçek fetch ile depo yükleme ve Actions taraması geçti (taklit API).');
 } finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}

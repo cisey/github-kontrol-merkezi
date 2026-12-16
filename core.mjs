@@ -64,9 +64,46 @@ export function countStates(repos,states){const result={all:repos.length,success
 export function branchPaths(fullName,branch){if(typeof branch!=='string'||!branch.trim())throw Error('Dal seçilmedi');const base='/repos/'+fullName,ref=encodeURIComponent(branch);return {commits:base+'/commits?per_page=5&sha='+ref,runs:base+'/actions/runs?per_page=10&branch='+ref,docs:base+'/contents?ref='+ref};}
 
 export const ACTION_TTL=300000;
-export function actionFresh(repo,entry,now=Date.now()){if(!entry||!Number.isFinite(entry.checkedAt)||entry.checkedAt>now||entry.pushedAt!==repo.pushed_at||!['success','failure','running','empty','other'].includes(entry.state))return false;return now-entry.checkedAt<(entry.state==='running'?30000:ACTION_TTL);}
-export function readSavedActions(storage,owner,repos,now=Date.now()){const result=Object.create(null);try{const saved=JSON.parse(storage?.getItem('gkm-actions-v1:'+owner.toLowerCase())||'{}');for(const r of repos){const item=saved[r.full_name];if(item&&Number.isFinite(item.checkedAt)&&item.checkedAt<=now&&now-item.checkedAt<86400000&&['success','failure','running','empty','other'].includes(item.state)){result[r.full_name]={...item,saved:true};}}}catch{}return result;}
-export function saveActions(storage,owner,repos,states,now=Date.now()){try{const data=Object.create(null);for(const r of repos.slice(0,2000)){const e=states[r.full_name];if(!e||!Number.isFinite(e.checkedAt)||e.checkedAt>now||now-e.checkedAt>=86400000||!['success','failure','running','empty','other'].includes(e.state))continue;const run=e.run;data[r.full_name]={state:e.state,checkedAt:e.checkedAt,pushedAt:e.pushedAt,run:run?{name:run.name,head_branch:run.head_branch,head_sha:run.head_sha,updated_at:run.updated_at,html_url:run.html_url,status:run.status,conclusion:run.conclusion}:null};}storage?.setItem('gkm-actions-v1:'+owner.toLowerCase(),JSON.stringify(data));}catch{}}
+export function actionFresh(repo,entry,now=Date.now()){if(!entry||entry.error||!Number.isFinite(entry.checkedAt)||entry.checkedAt>now||entry.pushedAt!==repo.pushed_at||!['success','failure','running','empty','other'].includes(entry.state))return false;return now-entry.checkedAt<(entry.state==='running'?30000:ACTION_TTL);}
+const actionKey=(owner,name)=>'gkm-action-v2:'+owner.toLowerCase()+':'+encodeURIComponent(name);
+const goodStates=['success','failure','running','empty','other'];
+function recentTime(t,now){return Number.isFinite(t)&&t<=now&&now-t<86400000;}
+function cleanAction(e,now){
+ if(!e||typeof e!=='object')return null;
+ const good=goodStates.includes(e.state)&&recentTime(e.checkedAt,now);
+ const attempt=recentTime(e.attemptAt??e.checkedAt,now)?(e.attemptAt??e.checkedAt):null;
+ if(!good&&attempt===null)return null;
+ const run=good&&e.run&&typeof e.run==='object'?{name:e.run.name,head_branch:e.run.head_branch,head_sha:e.run.head_sha,updated_at:e.run.updated_at,html_url:e.run.html_url,status:e.run.status,conclusion:e.run.conclusion}:null;
+ const result=good?{state:e.state,checkedAt:e.checkedAt,resultAt:e.resultAt??e.checkedAt,pushedAt:e.pushedAt,run}:{state:'error'};
+ if(attempt!==null){result.attemptAt=attempt;if(typeof e.error==='string'&&e.error)result.error=e.error.slice(0,400);}
+ if(!good&&!result.error)return null;
+ return result;
+}
+export function mergeActionRecord(previous,incoming,now=Date.now()){
+ const old=cleanAction(previous,now),next=cleanAction(incoming,now);
+ if(!old)return next;if(!next)return old;
+ const result=(next.checkedAt!==undefined&&(old.checkedAt===undefined||next.resultAt>=old.resultAt))?next:old;
+ const latest=(next.attemptAt??-1)>=(old.attemptAt??-1)?next:old;
+ const out={...result};delete out.error;delete out.attemptAt;
+ if(latest.attemptAt!==undefined)out.attemptAt=latest.attemptAt;
+ if(latest.error)out.error=latest.error;
+ return out;
+}
+function readJSON(storage,key,fallback){try{return JSON.parse(storage?.getItem(key)??'null')??fallback;}catch{return fallback;}}
+export function readSavedActions(storage,owner,repos,now=Date.now()){
+ const result=Object.create(null),legacy=readJSON(storage,'gkm-actions-v1:'+owner.toLowerCase(),{});
+ for(const r of repos){const old=legacy&&Object.hasOwn(legacy,r.full_name)?legacy[r.full_name]:null;const current=readJSON(storage,actionKey(owner,r.full_name),null);const item=mergeActionRecord(old,current,now);if(item)result[r.full_name]={...item,saved:true};}
+ return result;
+}
+export function writeActionRecord(storage,owner,repo,incoming,now=Date.now()){
+ const previous=readSavedActions(storage,owner,[repo],now)[repo.full_name];
+ const entry=mergeActionRecord(previous,incoming,now);
+ try{if(entry&&storage){storage.setItem(actionKey(owner,repo.full_name),JSON.stringify(entry));return {entry,persisted:true};}}catch{}
+ return {entry,persisted:false};
+}
+export function saveActions(storage,owner,repos,states,now=Date.now()){
+ for(const r of repos.slice(0,2000))if(states[r.full_name])writeActionRecord(storage,owner,r,states[r.full_name],now);
+}
 export function comparePath(fullName,base,head){return '/repos/'+fullName+'/compare/'+encodeURIComponent(base)+'...'+encodeURIComponent(head)+'?per_page=1';}
 export function documentPath(fullName,path,ref){if(!path||path.split('/').some(p=>!p||p==='.'||p==='..'))throw Error('Geçersiz belge yolu');return '/repos/'+fullName+'/contents/'+path.split('/').map(encodeURIComponent).join('/')+'?ref='+encodeURIComponent(ref);}
 export function decodeDocument(data){if(!data||data.type!=='file'||data.encoding!=='base64'||typeof data.content!=='string'||!Number.isInteger(data.size)||data.size<0||data.size>100000||data.content.length>145000)throw Error('Belge biçimi veya boyutu desteklenmiyor (en fazla 100 KB).');const bytes=Uint8Array.from(atob(data.content.replace(/\s/g,'')),x=>x.charCodeAt(0));if(bytes.length!==data.size)throw Error('Belge boyutu doğrulanamadı.');const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(text.includes('\0'))throw Error('Metin dışı belge.');return {text:text.slice(0,12000),truncated:text.length>12000};}
@@ -95,7 +132,14 @@ export function healthChecks(repo,detail){
 
 const MAX_REPO_AGE=7*86400000;
 function storeKey(prefix,owner){return prefix+owner.toLowerCase();}
-export function readFavorites(storage,owner){try{const a=JSON.parse(storage?.getItem(storeKey('gkm-favorites-v1:',owner))||'[]');return new Set(Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.length<=250).slice(0,2000):[]);}catch{return new Set();}}
+const favoritePrefix=owner=>'gkm-favorite-v2:'+owner.toLowerCase()+':';
+export function readFavorites(storage,owner){
+ const a=readJSON(storage,storeKey('gkm-favorites-v1:',owner),[]);
+ const set=new Set(Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.length<=250).slice(0,2000):[]);
+ try{const prefix=favoritePrefix(owner);for(let i=0;i<(storage?.length||0);i++){const key=storage.key(i);if(!key?.startsWith(prefix))continue;const name=decodeURIComponent(key.slice(prefix.length));const value=storage.getItem(key);if(value==='1')set.add(name);else if(value==='0')set.delete(name);}}catch{}
+ return set;
+}
+export function setFavorite(storage,owner,name,selected){try{if(!storage)return false;storage.setItem(favoritePrefix(owner)+encodeURIComponent(name),selected?'1':'0');return true;}catch{return false;}}
 export function saveFavorites(storage,owner,favorites){try{storage?.setItem(storeKey('gkm-favorites-v1:',owner),JSON.stringify([...favorites].slice(0,2000)));return !!storage;}catch{return false;}}
 export function favoriteOrder(repos,favorites,only=false){return repos.filter(r=>!only||favorites.has(r.full_name)).sort((a,b)=>Number(favorites.has(b.full_name))-Number(favorites.has(a.full_name)));}
 export function saveRepoSnapshot(storage,owner,result,now=Date.now()){try{const repos=result.repos.slice(0,2000).filter(r=>r.private!==true).map(r=>({id:r.id,name:r.name,full_name:r.full_name,html_url:r.html_url,description:r.description,language:r.language,default_branch:r.default_branch,archived:r.archived,pushed_at:r.pushed_at,open_issues_count:r.open_issues_count,has_pages:r.has_pages}));storage?.setItem(storeKey('gkm-repos-v1:',owner),JSON.stringify({repos,truncated:!!result.truncated,time:now}));return !!storage;}catch{return false;}}

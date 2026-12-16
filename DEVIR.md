@@ -27,3 +27,6 @@ v0.6.0 CI geçti. Hareketler yerel mevcut verilerden, ek API isteği olmadan hes
 
 ## v0.8.0
 v0.7.0 CI geçti. API client doğrulama ve kota koruması güçlendirildi; yeni CI sonucunu kontrol et. PWA güncelleme davranışı iyileştirildi, çok sürümlü gerçek cihaz geçişi henüz doğrulanmadı. Bağımsız denetim için AUDIT_REQUEST.md kullan. Dış projelerden kod alınmadı, lisans incelemesi açık.
+
+## v0.8.1
+Bağımsız raporun 13 bulgusu AUDIT_TRACKER.md içinde. İlk paket yüksek veri kaybı senaryolarını, tarama kimliğini, filtreli düğme kapsamını, son owner ve odak davranışını hedefler. Önceki 35 birim testi korunuyor; yeni testler eklendi. CI ve yeniden bağımsız denetim bekliyor. Dış lisanslar ve GKM-12 için kullanıcı lisans seçimi yapılmadı. Kalan bulguları atlama.
