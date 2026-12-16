@@ -1,21 +1,34 @@
 # GitHub Kontrol Merkezi
 
-Türkçe, mobil öncelikli, salt okunur GitHub paneli. Varsayılan kullanıcı cisey. Herkese açık depolar GitHub REST API üzerinden okunur. Ücretli sunucu ve token yoktur.
+Türkçe, mobil öncelikli, ücretsiz ve salt okunur kişisel GitHub takip paneli. Sürüm: **v1.0.0**. Uygulama yalnız herkese açık depoları okur; varsayılan hesap cisey. Sunucu, ücretli servis ve kullanıcı token'ı gerektirmez.
 
-## Çalıştırma
+**[Uygulamayı aç](https://cisey.github.io/github-kontrol-merkezi/)** · [Sürümler](https://github.com/cisey/github-kontrol-merkezi/releases) · [Kullanım kılavuzu](KULLANIM.md) · [Değişiklik geçmişi](CHANGELOG.md)
 
-Python: `python -m http.server 8000`; http://localhost:8000. GitHub Pages: Settings → Pages → Deploy from a branch → main / root.
+## Özellikler
 
-## Geliştirme
+- Depo arama, durum filtreleri, favoriler ve seçili hesap hatırlama.
+- Akıllı Actions taraması, son geçerli kayıt ve hata uyarısı, dal/commit SHA kapsamı.
+- Dal, commit, Actions iş/adımları, açık Issue/PR, Release ve Pages detayları.
+- Sabit SHA karşılaştırması, devir ve denetim belgeleri, kopyalanabilir Markdown özet.
+- Hareketler ve Rust migration dal keşfi; büyük listelerde ilk 50 kart ve devam.
+- Açık/koyu tema, PWA ve tarihli çevrimdışı snapshot.
+
+## Başlatma
+
+`python -m http.server 8000` ardından http://localhost:8000 . GitHub Pages: Settings → Pages → Deploy from a branch → main / root. Uygulamayı dosya:// üzerinden açmak yerine HTTP(S) kullan.
+
+## Sınırlar
+
+Anonim GitHub REST kotası genellikle IP başına 60/saat; toplu taramada 5 istek ayrılır. Aynı origin ve Web Locks destekli sekmeler ortak kota bilgisini paylaşır, başka cihaz/IP veya kilitsiz tarayıcı için atomik garanti yoktur. Actions son çalışma rozeti main veya bütün workflow'ların sağlığı değildir; kritik karar için GitHub dalı, SHA ve gerçek yayın kontrol edilir. Depo listesi 7 gün, son Actions kayıtları 24 saat saklanabilir; eski veri canlı doğrulama değildir. PWA kurulumu destekleyen tarayıcıya bağlıdır; fiziksel Android ve ekran okuyucu kabulü yapılmadı. Özel depo, OAuth, workflow tetikleme ve depo yazma kapsam dışı.
+
+## Geliştirme ve bakım
 
 [Durum](STATUS.md) · [Yol haritası](ROADMAP.md) · [Devir](DEVIR.md) · [Ajan talimatları](AGENTS.md) · [Üçüncü taraflar](THIRD_PARTY.md)
 
-Actions son çalışma durumu bütün iş akışlarının sağlığı değildir. Kimlik doğrulamasız API kotası genellikle saatte 60 istektir. İlk sürüm yalnızca herkese açık depoları okur.
+Test: `node --test core.test.mjs`, `node --check app.mjs`, `node --check sw.js`. Chromium: `npm install --no-save --package-lock=false playwright@1.56.1`, `npx playwright install chromium`, `node tests/browser-smoke.mjs`, `node tests/browser-audit.mjs`. CI kontrollü API yanıtlarıyla çalışır; fiziksel cihaz veya canlı uçtan uca test değildir.
 
-## PWA
-Destekleyen tarayıcılarda ana ekrana eklenebilir. İlk başarılı çevrimiçi yükleme sonrası statik kabuk çevrimdışı açılabilir; GitHub API verileri için internet gerekir. Özel depo veya token desteği yoktur.
+## Denetim ve lisans
 
-## Bağımsız denetim
-İlk denetimin 13 bulgusu [AUDIT_TRACKER.md](AUDIT_TRACKER.md) içinde izlenir. İkinci denetim görevi [SECOND_AUDIT_REQUEST.md](SECOND_AUDIT_REQUEST.md). Başarılı CI, bağımsız kabul veya fiziksel cihaz testi yerine geçmez.
+[Bulgu takibi](AUDIT_TRACKER.md) · [İlk denetim](AUDIT_REQUEST.md) · [İkinci](SECOND_AUDIT_REQUEST.md) · [Üçüncü](THIRD_AUDIT_REQUEST.md). v0.8.6 üçüncü bağımsız denetimde kişisel salt okunur günlük kullanım için kabul edildi; v0.8.7 son dar düzeltmelerin CI'ı başarılı. v1.0.0 aynı işlevleri sürüm ve belge düzeniyle sunar. Bağımsız kabulün kapsamı v0.8.6'dır, sonraki sürümler için aynı raporun yeniden yürütüldüğü iddia edilmez.
 
-[Üçüncü bağımsız denetim talimatları](THIRD_AUDIT_REQUEST.md).
+Uygulamanın dağıtım lisansı henüz sahibi tarafından seçilmedi. Public depo tek başına yeniden kullanım izni değildir. Üçüncü taraf kod aktarımı yapılmadı; lisans kayıtları THIRD_PARTY.md'de.

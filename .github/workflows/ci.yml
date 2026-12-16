@@ -17,3 +17,22 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser-smoke.mjs
       - run: node tests/browser-audit.mjs
+
+  release_v1:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release v1.0.0'
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish v1.0.0 after tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -F 'v1.0.0</footer>' index.html
+          if gh release view v1.0.0 --json tagName >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite.'
+            exit 1
+          fi
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "GitHub Kontrol Merkezi v1.0.0" --notes-file RELEASE_NOTES.md
