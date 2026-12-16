@@ -171,8 +171,10 @@ try{
  failAlpha=false;holdAlpha=true;holdBeta=true;
  await p1.locator('#search').fill('Alpha');assert.match(await p1.locator('#scan-all').innerText(),/Görünen 1 depo/);
  await p1.locator('#scan-all').click();for(let i=0;!seenAlpha&&i<250;i++)await new Promise(r=>setTimeout(r,20));assert(seenAlpha,'Alpha isteği başlamalı');
- await p1.locator('#stop').click();await p1.locator('#search').fill('Beta');await p1.locator('#scan-all').click();for(let i=0;!seenBeta&&i<250;i++)await new Promise(r=>setTimeout(r,20));assert(seenBeta,'Beta isteği başlamalı');
- releaseAlpha();await p1.waitForTimeout(100);assert.equal(await p1.locator('#stop').isEnabled(),true);releaseBeta();
+ await p1.locator('#stop').click();await p1.locator('#search').fill('Beta');await p1.locator('#scan-all').click();
+ // The common request queue must keep Beta behind Alpha, while the old scan consumer stays cancelled.
+ await p1.waitForTimeout(100);assert.equal(seenBeta,false,'Beta ortak kuyrukta beklemeli');
+ releaseAlpha();for(let i=0;!seenBeta&&i<250;i++)await new Promise(r=>setTimeout(r,20));assert(seenBeta,'Beta isteği başlamalı');assert.equal(await p1.locator('#stop').isEnabled(),true);assert.doesNotMatch(await p1.locator('#notice').innerText(),/tamamlandı: 1\/1/);releaseBeta();
  await p1.waitForFunction(()=>document.querySelector('#notice').textContent.includes('tamamlandı: 1/1'));
  assert.equal(alphaCalls,3);assert.equal(betaCalls,3);
  await p1.locator('#owner').fill('other');await p1.locator('#owner-form button').click();await p1.getByRole('button',{name:'Custom favori'}).waitFor();
