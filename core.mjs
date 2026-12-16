@@ -65,3 +65,18 @@ export function openWork(data){
  const items=data.slice(0,100).map(x=>({number:x.number,title:x.title,html_url:x.html_url,updated_at:x.updated_at,kind:x.pull_request?'pr':'issue'}));
  return {issues:items.filter(x=>x.kind==='issue'),pulls:items.filter(x=>x.kind==='pr'),partial:data.length>=100};
 }
+
+export function projectActivity(repos,states,limit=50){
+ const events=[];
+ for(const r of repos){
+  const push=Date.parse(r.pushed_at);if(Number.isFinite(push))events.push({kind:'push',repo:r.full_name,name:r.name,time:push,url:r.html_url});
+  const s=states[r.full_name],run=s?.run,updated=Date.parse(run?.updated_at);
+  if(run&&Number.isFinite(updated))events.push({kind:'actions',repo:r.full_name,name:r.name,time:updated,url:run.html_url,branch:run.head_branch,state:s.state,checkedAt:s.checkedAt,saved:!!s.saved});
+ }
+ return events.sort((a,b)=>b.time-a.time||a.repo.localeCompare(b.repo)).slice(0,limit);
+}
+export function rustBranchInfo(branches){
+ if(!Array.isArray(branches)||branches.some(b=>!b||typeof b.name!=='string'))return {state:'unknown',branches:[]};
+ const matches=branches.filter(b=>b.name.toLowerCase()==='rust-migration').map(b=>({name:b.name,sha:typeof b.commit?.sha==='string'?b.commit.sha:null}));
+ return {state:matches.length?'found':branches.length>=100?'partial':'absent',branches:matches};
+}

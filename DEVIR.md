@@ -21,3 +21,6 @@ Favoriler ve public depo snapshot ayrı hesap anahtarlarıyla localStorage'da; s
 
 ## v0.6.0
 Actions iş listesi run ID ve varsa run_attempt ile sorgulanır; kısmi liste belirtilir. Açık Issue ve PR /issues yanıtındaki pull_request alanıyla ayrılır; dal kapsamlı değildir. İki özellik de isteğe bağlıdır, salt okunur. Tam log yerine GitHub bağlantısı. v0.5.0 CI geçti. v0.6.0 CI bekliyor. Sonraki: proje hareketleri görünümü, API ve PWA güvenilirliği, dış kaynak lisans incelemesi, bağımsız denetim.
+
+## v0.7.0
+v0.6.0 CI geçti. Hareketler yerel mevcut verilerden, ek API isteği olmadan hesaplanır. Rust taraması açık kullanıcı eylemiyle dalları okur; ilk 100 dal sınırı ve hata ayrı gösterilir. Dala git düğmesi detayda ilgili dalı seçer. Snapshot zaman etiketi diğer bildirimlerden bağımsız. v0.7.0 CI bekliyor. Sonraki: harici kaynak lisans incelemesi, güvenilirlik ve bağımsız denetim.

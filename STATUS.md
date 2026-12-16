@@ -25,3 +25,6 @@ v0.4.0 CI 49783319629 başarılı. Favoriler hesap bazında yerel saklanır ve �
 
 ## v0.6.0
 v0.5.0 CI 49783786063 başarılı (23 birim ve Chromium). Yeni: seçilen dalın Actions çalışmalarına ait iş/adım detayları, çalışma denemesi sabitleme, GitHub job bağlantıları, depo genelinde açık Issue/PR ayrımı (ilk 100 kayıt), ikisinin devir özetine eklenmesi. Tam Actions logu ve tüm sayfaların çekilmesi yok. 4 yeni birim testi ve Chromium senaryoları eklendi; CI ve canlı kabul bekliyor.
+
+## v0.7.0
+v0.6.0 CI 49784512978 başarılı (27 birim testi, Chromium). Yeni: Depolar/Hareketler/Rust geçişi görünümleri. Hareketler mevcut push ve son Actions zamanlarına göre sıralanır; tam commit geçmişi değildir. Rust keşfi isteğe bağlı ilk 100 dalı sorgular, rust-migration dalı varsa doğrudan dal detayını açar. Yok/kısmi/doğrulanamadı ayrımı; ilerleme yüzdesi uydurulmaz. Çevrimdışı snapshot uyarısı ayrı kalıcı satırda. 2 yeni birim testi ve tarayıcı senaryosu eklendi. Yeni CI ve canlı cihaz kabulü bekliyor.
