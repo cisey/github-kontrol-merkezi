@@ -17,3 +17,5 @@ Destekleyen tarayıcılarda ana ekrana eklenebilir. İlk başarılı çevrimiçi
 
 ## Bağımsız denetim
 İlk denetimin 13 bulgusu [AUDIT_TRACKER.md](AUDIT_TRACKER.md) içinde izlenir. İkinci denetim görevi [SECOND_AUDIT_REQUEST.md](SECOND_AUDIT_REQUEST.md). Başarılı CI, bağımsız kabul veya fiziksel cihaz testi yerine geçmez.
+
+[Üçüncü bağımsız denetim talimatları](THIRD_AUDIT_REQUEST.md).

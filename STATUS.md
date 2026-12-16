@@ -52,3 +52,5 @@ Dot v0.8.4 için şartlı kabul verdi; GKM-01/02/05/08/09 kapandı, GKM-03/04/06
 
 ## v0.8.6
 v0.8.5 CI 49805116739, job 153447080097: başarıyla tamamlandı (48 birim, iki Chromium). GKM-14/15 regresyonları geçti; bağımsız tekrar kabul bekliyor. v0.8.6: Rust paneli ilk 50 kart, tüm liste araması, daha fazla gösterme, tarama durdurma/çevrimdışı nesil iptali; ilave API iç alan kontrolü, Actions SHA bilinmiyor ve eski hareket vurgusu. 49 birim ve iki Chromium senaryosu için CI bekleniyor. Kalan fiziksel Android, ekran okuyucu, lisans seçimi ve Web Locks olmayan/başka IP ortamları bağımsız doğrulanmadı.
+
+Üçüncü denetim talimatı THIRD_AUDIT_REQUEST.md; kaynak v0.8.6 a128723c40b2d2020bc40472162a731d718aa82e. CI 49805674694 birim ve sözdizimi geçti, Chromium henüz kesinleşmedi (bu kayıt anında). Kaynak kodu değişmeden denetim belgeleri güncellendi.

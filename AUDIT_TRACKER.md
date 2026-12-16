@@ -44,3 +44,5 @@ Kaynak: GITHUB_KONTROL_MERKEZI_IKINCI_BAGIMSIZ_DENETIM.md, 16 Aralık 2026. Şar
 
 ## v0.8.6 aday
 v0.8.5 CI 49805116739 başarıyla tamamlandı. GKM-14/15 yeni regresyonları geçti, bağımsız kapatma bekliyor. GKM-06: bilinmeyen SHA ve eski hareket uyarısı. GKM-07: Pages, iş/adım, release, issue, dosya iç alan tipleri. GKM-13: Rust paneli 50 kart + arama/daha fazla, 500 sentetik kayıt testi; durdurma ve offline iptali. GKM-03: Rust iptal nesli. GKM-04/10/11/12 sınırları korunuyor. Yeni CI bekliyor.
+
+Üçüncü denetim görevi THIRD_AUDIT_REQUEST.md. v0.8.6 kaynak SHA a128723c40b2d2020bc40472162a731d718aa82e. CI 49805674694 birim/syntax başarılı, Chromium bu kayıt anında bekliyor.

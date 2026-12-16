@@ -50,3 +50,5 @@ Kaynak commit: `1c593fde739f198bc8408854d6a07ae0bb3903e2`. CI [49793874783](http
 
 ## v0.8.6
 GKM-14/15 v0.8.5 CI başarılı. v0.8.6 Rust paneli ölçek, iptal, ek şema doğrulaması ve SHA güncellik iyileştirmeleri. Üçüncü bağımsız denetim öncesi kesin kaynak SHA ve yeni CI kaydedilmeli; cihaz ve lisans açık. Yeni framework/ücretli hizmet yok.
+
+Üçüncü denetim: THIRD_AUDIT_REQUEST.md. Kaynak SHA a128723c40b2d2020bc40472162a731d718aa82e, CI 49805674694. Sonuç tamamlanmadan başarı iddia etme. Uygulama lisansı ve fiziksel cihaz kabulü açık.
