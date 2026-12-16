@@ -47,3 +47,6 @@ Kaynak commit: `1c593fde739f198bc8408854d6a07ae0bb3903e2`. CI [49793874783](http
 
 ## v0.8.5
 İkinci bağımsız denetim (v0.8.4, 1c593fde) şartlı kabul, yeni GKM-14/15. Düzeltme adayı ve regresyonlar main'e eklendi. Paylaşılan GET bilinçli olarak korunuyor ve kullanıcıya gösteriliyor; yeni ağ isteği vaat edilmiyor. GKM-14 bozuk kaydı okuma/yazma ve ağ cache öncesi reddetme. Yeni CI/bağımsız kabul bekleniyor. Açık cihaz/uyumluluk/lisans sınırlarını koru.
+
+## v0.8.6
+GKM-14/15 v0.8.5 CI başarılı. v0.8.6 Rust paneli ölçek, iptal, ek şema doğrulaması ve SHA güncellik iyileştirmeleri. Üçüncü bağımsız denetim öncesi kesin kaynak SHA ve yeni CI kaydedilmeli; cihaz ve lisans açık. Yeni framework/ücretli hizmet yok.

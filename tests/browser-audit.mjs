@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-const root='/github-kontrol-merkezi/',version='0.8.5',next='0.8.6-test';
+const root='/github-kontrol-merkezi/',version='0.8.6',next='0.8.7-test';
 let deployed=version;
 const names=['index.html','app.mjs','core.mjs','style.css','sw.js','manifest.webmanifest','icon-192.svg','icon-512.svg','icon-maskable.svg'];
 const mime={html:'text/html',mjs:'text/javascript',js:'text/javascript',css:'text/css',webmanifest:'application/manifest+json',svg:'image/svg+xml'};
@@ -26,6 +26,7 @@ try{
  await a.evaluate(()=>navigator.serviceWorker.ready);await a.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await b.goto(url);await b.locator('#repos article').first().waitFor();await b.waitForFunction(()=>document.querySelector('#list-count').textContent==='500/500 depo');
  assert.equal(await a.locator('#repos article').count(),50);
+ await a.locator('#view-rust').click();assert.equal(await a.locator('#rust-list article').count(),50);await a.locator('#rust-more').click();assert.equal(await a.locator('#rust-list article').count(),100);await a.locator('#rust-search').fill('project-499');assert.equal(await a.locator('#rust-list article').count(),1);assert.match(await a.locator('#rust-list').innerText(),/project-499/);await a.locator('#view-repos').click();
  const measurements=[];
  for(const width of [320,390,768,1440]){await a.setViewportSize({width,height:844});for(const theme of ['light','dark']){await a.evaluate(t=>document.documentElement.dataset.theme=t,theme);assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const elapsed=await a.evaluate(()=>{const input=document.querySelector('#search'),start=performance.now();input.value='project-';input.dispatchEvent(new Event('input'));return performance.now()-start;});measurements.push({width,theme,filterMs:Math.round(elapsed*100)/100});assert.equal(await a.locator('#repos article').count(),50);}}
  await a.locator('#load-more').click();assert.equal(await a.locator('#repos article').count(),100);
@@ -42,11 +43,11 @@ try{
  deployed=next;
  await a.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
  await a.locator('#apply-update').waitFor({state:'visible'});
- await context.setOffline(true);await a.reload();await a.locator('#apply-update').waitFor({state:'visible'});assert.match(await a.locator('footer').innerText(),/v0\.8\.5/);
+ await context.setOffline(true);await a.reload();await a.locator('#apply-update').waitFor({state:'visible'});assert.match(await a.locator('footer').innerText(),/v0\.8\.6/);
  await context.setOffline(false);
  await a.locator('#apply-update').click();
  await Promise.all([a.waitForFunction(v=>document.querySelector('footer')?.textContent.includes(v),next),b.waitForFunction(v=>document.querySelector('footer')?.textContent.includes(v),next)]);
- await context.setOffline(true);await a.reload();await a.locator('#repos article').first().waitFor();assert.match(await a.locator('footer').innerText(),/v0\.8\.6-test/);
+ await context.setOffline(true);await a.reload();await a.locator('#repos article').first().waitFor();assert.match(await a.locator('footer').innerText(),/v0\.8\.7-test/);
  const keys=await a.evaluate(()=>caches.keys());assert(keys.includes('foreign-cache-audit'));assert(keys.includes('gkm-shell-v'+next));assert(!keys.includes('gkm-shell-v'+version));
  assert.deepEqual(errors,[]);
  console.log('GKM audit: 500 repositories, layout/filter measurements:',JSON.stringify(measurements));

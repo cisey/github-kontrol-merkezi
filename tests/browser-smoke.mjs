@@ -120,7 +120,7 @@ assert.equal(scanCalls,2);
 await page.evaluate(()=>navigator.serviceWorker.ready);
 await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 assert.equal(await page.evaluate(async()=>{const m=await (await fetch('./manifest.webmanifest')).json();return m.display==='standalone'&&m.scope==='./';}),true);
-assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.8.5');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
+assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.8.6');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
 await page.context().setOffline(true);
 await page.reload();
 await page.locator('#offline-notice').waitFor({state:'visible',timeout:10000});

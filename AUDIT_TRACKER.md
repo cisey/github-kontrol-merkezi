@@ -41,3 +41,6 @@ Kaynak commit: `1c593fde739f198bc8408854d6a07ae0bb3903e2`. CI [49793874783](http
 
 ## İkinci bağımsız denetim (v0.8.4)
 Kaynak: GITHUB_KONTROL_MERKEZI_IKINCI_BAGIMSIZ_DENETIM.md, 16 Aralık 2026. Şartlı kabul; bağımsız 44/44, iki Chromium, üç mutasyon. GKM-01/02/05/08/09 kapandı (ilk kusurlar); GKM-03/04/06/07/10/11/13 kısmi, GKM-12 açık. GKM-14 yüksek: sayısal SHA API/cache/disk üzerinden render hatası; v0.8.5 adayında run alan doğrulaması, bozuk kayıt izolasyonu, finally, regresyon. GKM-15 orta: aynı bekleyen GET tekrar kullanımı; v0.8.5 adayında açık bekleme ve sonuç bildirimi, başlangıç zamanı korunur. GKM-06 dal etiketi rozetine taşındı; sayaçlar son kayıt, main sağlığı değil. Yeni CI ve bağımsız kabul bekliyor. GKM-10 fiziksel ekran okuyucu, GKM-11 Android, GKM-12 lisans, GKM-13 Rust paneli ve gerçek cihaz performansı açık.
+
+## v0.8.6 aday
+v0.8.5 CI 49805116739 başarıyla tamamlandı. GKM-14/15 yeni regresyonları geçti, bağımsız kapatma bekliyor. GKM-06: bilinmeyen SHA ve eski hareket uyarısı. GKM-07: Pages, iş/adım, release, issue, dosya iç alan tipleri. GKM-13: Rust paneli 50 kart + arama/daha fazla, 500 sentetik kayıt testi; durdurma ve offline iptali. GKM-03: Rust iptal nesli. GKM-04/10/11/12 sınırları korunuyor. Yeni CI bekliyor.

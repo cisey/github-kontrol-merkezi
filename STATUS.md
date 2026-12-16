@@ -49,3 +49,6 @@ Kaynak commit: `1c593fde739f198bc8408854d6a07ae0bb3903e2`. CI [49793874783](http
 
 ## v0.8.5 — ikinci bağımsız denetim düzeltmeleri
 Dot v0.8.4 için şartlı kabul verdi; GKM-01/02/05/08/09 kapandı, GKM-03/04/06/07/10/11/13 kısmi, GKM-12 açık. Yeni GKM-14 yüksek: sayısal Actions SHA ile kalıcı render hatası; GKM-15 orta: aynı bekleyen GET tekrar kullanımı açıklanmıyor. Aday düzeltme: ağ ve yerel kayıt run alan türleri, bozuk kaydı izole etme, render SHA güvenliği, finally ile tarama kontrolleri, mevcut isteğin başlangıcı ve açık bekleme/sonuç bildirimi. Dal etiketi rozette, sayaçların son kayıt kapsamı açıklanır. 4 ek birim ve Chromium senaryoları; yeni CI bekliyor. Fiziksel Android/ekran okuyucu/lisans açık.
+
+## v0.8.6
+v0.8.5 CI 49805116739, job 153447080097: başarıyla tamamlandı (48 birim, iki Chromium). GKM-14/15 regresyonları geçti; bağımsız tekrar kabul bekliyor. v0.8.6: Rust paneli ilk 50 kart, tüm liste araması, daha fazla gösterme, tarama durdurma/çevrimdışı nesil iptali; ilave API iç alan kontrolü, Actions SHA bilinmiyor ve eski hareket vurgusu. 49 birim ve iki Chromium senaryosu için CI bekleniyor. Kalan fiziksel Android, ekran okuyucu, lisans seçimi ve Web Locks olmayan/başka IP ortamları bağımsız doğrulanmadı.

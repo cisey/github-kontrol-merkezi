@@ -157,8 +157,9 @@ export function saveFavorites(storage,owner,favorites){try{storage?.setItem(stor
 export function favoriteOrder(repos,favorites,only=false){return repos.filter(r=>!only||favorites.has(r.full_name)).sort((a,b)=>Number(favorites.has(b.full_name))-Number(favorites.has(a.full_name)));}
 export function saveRepoSnapshot(storage,owner,result,now=Date.now()){try{const repos=result.repos.slice(0,2000).filter(r=>r.private!==true).map(r=>({id:r.id,name:r.name,full_name:r.full_name,html_url:r.html_url,description:r.description,language:r.language,default_branch:r.default_branch,archived:r.archived,pushed_at:r.pushed_at,open_issues_count:r.open_issues_count,has_pages:r.has_pages}));storage?.setItem(storeKey('gkm-repos-v1:',owner),JSON.stringify({repos,truncated:!!result.truncated,time:now}));return !!storage;}catch{return false;}}
 export function readRepoSnapshot(storage,owner,now=Date.now()){try{const s=JSON.parse(storage?.getItem(storeKey('gkm-repos-v1:',owner))||'null');if(!s||!Number.isFinite(s.time)||s.time>now||now-s.time>=MAX_REPO_AGE||!Array.isArray(s.repos)||s.repos.length>2000||s.repos.some(r=>!r||typeof r.full_name!=='string'||typeof r.name!=='string'||!validRepo(r,owner)))return null;return s;}catch{return null;}}
+function optionalStrings(o,keys){return keys.every(k=>o[k]==null||typeof o[k]==='string');}
 export function releaseAssets(release){return Array.isArray(release?.assets)?release.assets.filter(a=>typeof a?.name==='string'&&typeof a.browser_download_url==='string'&&Number.isFinite(a.size)&&a.size>=0):[];}
-export function pagesInfo(data){if(!data||typeof data!=='object'||typeof data.html_url!=='string')throw Error('Pages yanıtı doğrulanamadı.');let u;try{u=new URL(data.html_url);}catch{throw Error('Pages adresi geçersiz.');}if(u.protocol!=='https:'&&u.protocol!=='http:')throw Error('Pages adresi geçersiz.');return {url:u.href,status:typeof data.status==='string'?data.status:null,buildType:data.build_type||null,branch:data.source?.branch||null,path:data.source?.path||null};}
+export function pagesInfo(data){if(!data||typeof data!=='object'||typeof data.html_url!=='string'||!optionalStrings(data,['status','build_type'])||(data.source!=null&&(typeof data.source!=='object'||Array.isArray(data.source)||!optionalStrings(data.source,['branch','path']))))throw Error('Pages yanıtı doğrulanamadı.');let u;try{u=new URL(data.html_url);}catch{throw Error('Pages adresi geçersiz.');}if(u.protocol!=='https:'&&u.protocol!=='http:')throw Error('Pages adresi geçersiz.');return {url:u.href,status:typeof data.status==='string'?data.status:null,buildType:data.build_type||null,branch:data.source?.branch||null,path:data.source?.path||null};}
 
 export function jobsPath(fullName,run){
  if(!Number.isSafeInteger(run?.id)||run.id<=0)throw Error('Actions çalışma kimliği doğrulanamadı.');
@@ -166,12 +167,12 @@ export function jobsPath(fullName,run){
  return base+(Number.isSafeInteger(run.run_attempt)&&run.run_attempt>0?'/attempts/'+run.run_attempt+'/jobs':'/jobs')+'?per_page=100';
 }
 export function jobInfo(data){
- if(!data||!Array.isArray(data.jobs)||!Number.isSafeInteger(data.total_count)||data.total_count<0||data.jobs.length>data.total_count||data.jobs.some(j=>!j||typeof j.name!=='string'||typeof j.status!=='string'||(j.steps!=null&&(!Array.isArray(j.steps)||j.steps.some(s=>!s||typeof s.name!=='string'||typeof s.status!=='string')))))throw Error('İş listesi doğrulanamadı.');
+ if(!data||!Array.isArray(data.jobs)||!Number.isSafeInteger(data.total_count)||data.total_count<0||data.jobs.length>data.total_count||data.jobs.some(j=>!j||typeof j.name!=='string'||typeof j.status!=='string'||!optionalStrings(j,['conclusion','html_url'])||(j.steps!=null&&(!Array.isArray(j.steps)||j.steps.some(s=>!s||typeof s.name!=='string'||typeof s.status!=='string'||!optionalStrings(s,['conclusion']))))))throw Error('İş listesi doğrulanamadı.');
  const jobs=data.jobs.slice(0,100).map(j=>({name:j.name,status:j.status,conclusion:j.conclusion??null,html_url:j.html_url,steps:Array.isArray(j.steps)?j.steps.map(s=>({name:s.name,status:s.status,conclusion:s.conclusion??null})):null}));
  return {jobs,total:data.total_count,partial:jobs.length<data.total_count};
 }
 export function openWork(data){
- if(!Array.isArray(data)||data.some(x=>!x||!Number.isSafeInteger(x.number)||typeof x.title!=='string'||x.state!=='open'))throw Error('Açık iş listesi doğrulanamadı.');
+ if(!Array.isArray(data)||data.some(x=>!x||!Number.isSafeInteger(x.number)||typeof x.title!=='string'||x.state!=='open'||!optionalStrings(x,['html_url','updated_at'])||(x.pull_request!=null&&(typeof x.pull_request!=='object'||Array.isArray(x.pull_request)))))throw Error('Açık iş listesi doğrulanamadı.');
  const items=data.slice(0,100).map(x=>({number:x.number,title:x.title,html_url:x.html_url,updated_at:x.updated_at,kind:x.pull_request?'pr':'issue'}));
  return {issues:items.filter(x=>x.kind==='issue'),pulls:items.filter(x=>x.kind==='pr'),partial:data.length>=100};
 }
@@ -181,7 +182,7 @@ export function projectActivity(repos,states,limit=50){
  for(const r of repos){
   const push=Date.parse(r.pushed_at);if(Number.isFinite(push))events.push({kind:'push',repo:r.full_name,name:r.name,time:push,url:r.html_url});
   const s=states[r.full_name],run=s?.run,updated=Date.parse(run?.updated_at);
-  if(run&&Number.isFinite(updated))events.push({kind:'actions',repo:r.full_name,name:r.name,time:updated,url:run.html_url,branch:run.head_branch,state:s.state,checkedAt:s.checkedAt,saved:!!s.saved});
+  if(run&&Number.isFinite(updated))events.push({kind:'actions',repo:r.full_name,name:r.name,time:updated,url:run.html_url,branch:run.head_branch,state:s.state,checkedAt:s.checkedAt,saved:!!s.saved,stale:!actionFresh(r,s)});
  }
  return events.sort((a,b)=>b.time-a.time||a.repo.localeCompare(b.repo)).slice(0,limit);
 }
@@ -200,8 +201,8 @@ export function validateEndpoint(url,data){
  if(/^actions\/runs\/\d+\/(?:attempts\/\d+\/)?jobs$/.test(tail)){jobInfo(data);return;}
  if(tail==='branches'){if(!Array.isArray(data)||data.some(b=>!b||typeof b.name!=='string'||!b.name||typeof b.commit?.sha!=='string'||!b.commit.sha))bad();return;}
  if(tail==='commits'){if(!Array.isArray(data)||data.some(c=>!c||typeof c.sha!=='string'||!c.sha||typeof c.commit?.message!=='string'))bad();return;}
- if(tail==='contents'||tail.startsWith('contents/')){if(Array.isArray(data)){if(data.some(x=>!x||typeof x.name!=='string'||typeof x.type!=='string'))bad();}else decodeDocument(data);return;}
- if(tail==='releases'){if(!Array.isArray(data)||data.some(x=>!x||typeof x.tag_name!=='string'||(x.assets!==undefined&&!Array.isArray(x.assets))))bad();return;}
+ if(tail==='contents'||tail.startsWith('contents/')){if(Array.isArray(data)){if(data.some(x=>!x||typeof x.name!=='string'||typeof x.type!=='string'||!optionalStrings(x,['path','html_url','sha'])))bad();}else decodeDocument(data);return;}
+ if(tail==='releases'){if(!Array.isArray(data)||data.some(x=>!x||typeof x.tag_name!=='string'||!optionalStrings(x,['html_url'])||(x.prerelease!=null&&typeof x.prerelease!=='boolean')||(x.assets!==undefined&&(!Array.isArray(x.assets)||releaseAssets(x).length!==x.assets.length))))bad();return;}
  if(tail==='issues'){openWork(data);return;}
  if(tail==='pages'){pagesInfo(data);return;}
  if(tail.startsWith('git/commits/')){if(typeof data?.tree?.sha!=='string'||!data.tree.sha)bad();return;}
