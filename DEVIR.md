@@ -39,3 +39,8 @@ v0.8.1 Chromium başarısızlığı hesap değişiminden kalan filtre nedeniyle;
 
 ## v0.8.4
 v0.8.3 CI başarılı. v0.8.4 ortak kota/Web Locks, PWA güncelleme kontrolü, 50 kartlık gösterim ve ölçek testleri eklendi. Yeni CI ve bağımsız denetim bekliyor. Ortak IP'nin başka kullanıcılarından gelen istekler kontrol edilemez. Fiziksel Android/ekran okuyucu ve lisans seçimi açık.
+
+## v0.8.4 doğrulama — 16 Aralık 2026
+Kaynak commit: `1c593fde739f198bc8408854d6a07ae0bb3903e2`. CI [49793874783](https://github.com/cisey/github-kontrol-merkezi/actions/runs/49793874783), job 153408150560: başarılı; 44/44 birim testi, app.mjs/sw.js sözdizimi, browser-smoke.mjs ve browser-audit.mjs geçti. Chromium, kontrollü API fixture'ları ile çalıştı; gerçek GitHub uçtan uca kabulü değildir. 500 sentetik depoda ilk 50 kart, daha fazla gösterme ve son kaydı arama doğrulandı. 320/390/768/1440 piksel × açık/koyu tema yatay taşma kontrolü geçti; senkron filtre işlem ölçümleri 1,9–4,6 ms (CI ortamı, paint/frame ve tüm tarama maliyeti değil). Ortak Web Locks ile 6 istek bakiyesinde iki sekme arasından yalnız bir toplu GET çıktı, 5 istek rezerv kaldı. PWA testinde v0.8.4→sentetik v0.8.5-test, iki sekme, kullanıcı aktivasyonu, offline yeniden açılış ve yabancı cache korunması geçti. Fiziksel Android, ekran okuyucu, eski v0.8.3 worker'dan geçiş, gerçek ortak IP kotası ve Web Locks olmayan tarayıcılar bu testle doğrulanmadı. Bağımsız yeniden kabul bekleniyor; 13 bulgu gerekçesiz kapatılmadı.
+
+İkinci bağımsız denetim için SECOND_AUDIT_REQUEST.md kullan. Denetlenen kaynak kod commit'i sabit; bu belge güncellemesi uygulama kodunu değiştirmez. Projeye LICENSE eklenmedi: sahibin açık lisans seçimi bekleniyor. Ücretli hizmet veya dış kaynak kodu alınmadı.

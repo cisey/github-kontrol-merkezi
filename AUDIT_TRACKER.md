@@ -25,3 +25,16 @@ Paket 2: v0.8.2; ilk paketin birim testleri geçti, Chromium sonucu henüz doğr
 Paket 3: v0.8.1 CI 49793002238 birim 38/38, Chromium hesap değişimi son senaryosunda başarısız. GKM-09 için hesap değişiminde filtre sıfırlama v0.8.3'e eklendi. GKM-03/04 ortak sıra testi iki istek arasındaki gerçek sıralamayı denetliyor. Son CI bekleniyor.
 
 Paket 4: v0.8.3 CI 49793455797 başarılı (43 birim + genişletilmiş Chromium). GKM-04 aynı origin sekmelerinde ortak Web Locks ve kota bilgisi; GKM-11 sürüm tutarlı kabuk, kullanıcı aktivasyonu, diğer sekmelerin yenilenmesi; GKM-13 50 kart sınırı ve 500 kayıt kabul testi. v0.8.4 CI bekleniyor. GKM-12 açık, GKM-10 ekran okuyucu ve GKM-11 fiziksel Android açık; hiçbir bulgu bağımsız yeniden kabul olmadan kapatılmadı.
+
+## v0.8.4 doğrulama — 16 Aralık 2026
+Kaynak commit: `1c593fde739f198bc8408854d6a07ae0bb3903e2`. CI [49793874783](https://github.com/cisey/github-kontrol-merkezi/actions/runs/49793874783), job 153408150560: başarılı; 44/44 birim testi, app.mjs/sw.js sözdizimi, browser-smoke.mjs ve browser-audit.mjs geçti. Chromium, kontrollü API fixture'ları ile çalıştı; gerçek GitHub uçtan uca kabulü değildir. 500 sentetik depoda ilk 50 kart, daha fazla gösterme ve son kaydı arama doğrulandı. 320/390/768/1440 piksel × açık/koyu tema yatay taşma kontrolü geçti; senkron filtre işlem ölçümleri 1,9–4,6 ms (CI ortamı, paint/frame ve tüm tarama maliyeti değil). Ortak Web Locks ile 6 istek bakiyesinde iki sekme arasından yalnız bir toplu GET çıktı, 5 istek rezerv kaldı. PWA testinde v0.8.4→sentetik v0.8.5-test, iki sekme, kullanıcı aktivasyonu, offline yeniden açılış ve yabancı cache korunması geçti. Fiziksel Android, ekran okuyucu, eski v0.8.3 worker'dan geçiş, gerçek ortak IP kotası ve Web Locks olmayan tarayıcılar bu testle doğrulanmadı. Bağımsız yeniden kabul bekleniyor; 13 bulgu gerekçesiz kapatılmadı.
+
+| Bulgu | İkinci denetim öncesi durum |
+|---|---|
+| GKM-01–03, 05, 09 | v0.8.3 ve v0.8.4 smoke regresyonları geçti; bağımsız kabul açık. |
+| GKM-04 | 6/5 rezerv senaryosu ve ortak sekme kilidi CI'da geçti; gerçek ortak IP ve kilitsiz tarayıcı sınırı açık. |
+| GKM-06–08 | Geliştirici regresyonları geçti; stale kapsam ve compare tutarlılığı bağımsız yeniden incelenmeli. |
+| GKM-10 | Klavye odak regresyonu ve temel layout geçti; ekran okuyucu ve ek klavye senaryoları açık. |
+| GKM-11 | Sentetik iki sürüm geçişi geçti; fiziksel Android ve eski worker geçişi açık. |
+| GKM-12 | Uygulama lisansı sahibi kararı açık; uygulama kodu kopyalanmadı. |
+| GKM-13 | 500 sentetik kayıt, sınırlı kart render ve filtre ölçümü geçti; gerçek cihaz, paint ve uzun tarama profili açık. |
