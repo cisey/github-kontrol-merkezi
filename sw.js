@@ -1,4 +1,4 @@
-const VERSION='0.8.6',CACHE='gkm-shell-v'+VERSION;
+const VERSION='0.8.7',CACHE='gkm-shell-v'+VERSION;
 const SHELL=['./','./index.html','./app.mjs?v='+VERSION,'./core.mjs?v='+VERSION,'./style.css?v='+VERSION,'./manifest.webmanifest','./icon-192.svg','./icon-512.svg','./icon-maskable.svg'];
 const scope=self.registration.scope,urls=new Set(SHELL.map(p=>new URL(p,scope).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{

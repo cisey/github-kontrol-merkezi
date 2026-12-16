@@ -21,7 +21,7 @@ export class GitHubClient{
   if(!force&&cached&&now>=cached.time&&now-cached.time<TTL)return cached.data;
   if(this.pending.has(path))return this.pending.get(path);
   const p=this.queue.then(()=>this.withLock(async()=>{
-   const reason=this.budgetReason(bulk);if(reason)throw Error(reason);
+   const reason=this.budgetReason(bulk);if(reason){const error=Error(reason);error.code='GKM_BUDGET';throw error;}
    let res;
    try{res=await this.fetcher(url,{headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(15000),cache:'no-store',redirect:'error'});}
    catch(e){throw Error(e?.name==='TimeoutError'||e?.name==='AbortError'?'GitHub isteği zaman aşımına uğradı.':'GitHub bağlantısı kurulamadı.');}
@@ -61,6 +61,7 @@ const runStatuses=['completed','queued','in_progress','requested','waiting','pen
 function validRunFields(r){
  return !!r&&typeof r==='object'&&!Array.isArray(r)&&typeof r.name==='string'&&
  ['head_branch','head_sha','updated_at','html_url','status','conclusion'].every(k=>r[k]==null||typeof r[k]==='string')&&
+ (r.head_sha==null||r.head_sha===''||/^[0-9a-f]{40}$/i.test(r.head_sha))&&
  (r.status==null||runStatuses.includes(r.status))&&
  (r.id==null||(Number.isSafeInteger(r.id)&&r.id>0))&&
  (r.run_attempt==null||(Number.isSafeInteger(r.run_attempt)&&r.run_attempt>0));
@@ -209,3 +210,5 @@ export function validateEndpoint(url,data){
  if(tail.startsWith('git/trees/')){auditFiles(data);return;}
  if(tail.startsWith('compare/')){if(!data||!['ahead','behind','diverged','identical'].includes(data.status)||!Number.isSafeInteger(data.ahead_by)||data.ahead_by<0||!Number.isSafeInteger(data.behind_by)||data.behind_by<0)bad();return;}
 }
+
+export function rustScanSummary(total,attempted,verified,partial,failed){return 'Denendi: '+attempted+'/'+total+' · Doğrulandı: '+verified+' · Kısmi: '+partial+' · Doğrulanamadı: '+failed+' · Henüz denenmedi: '+(total-attempted);}
