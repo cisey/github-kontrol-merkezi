@@ -22,3 +22,5 @@ Kaynak CI: https://github.com/cisey/github-kontrol-merkezi/actions/runs/49805674
 
 Kaynak kodunu değiştirme, commit/push/deploy yapma. Mutasyonlar geçici kopyalarda. Ücretli servis, token, toplu gerçek API isteği yok.
 Teslim: GITHUB_KONTROL_MERKEZI_UCUNCU_BAGIMSIZ_DENETIM.md. Kişisel günlük kullanım için kabul/şartlı kabul/ret ve kalan gerçek riskler.
+
+Güncel CI kanıtı: 49805674694 tamamlandı, 49/49 ve iki Chromium başarılı. Bu geliştirici CI kanıtıdır, bağımsız test yerine geçmez.

@@ -52,3 +52,6 @@ Kaynak commit: `1c593fde739f198bc8408854d6a07ae0bb3903e2`. CI [49793874783](http
 GKM-14/15 v0.8.5 CI başarılı. v0.8.6 Rust paneli ölçek, iptal, ek şema doğrulaması ve SHA güncellik iyileştirmeleri. Üçüncü bağımsız denetim öncesi kesin kaynak SHA ve yeni CI kaydedilmeli; cihaz ve lisans açık. Yeni framework/ücretli hizmet yok.
 
 Üçüncü denetim: THIRD_AUDIT_REQUEST.md. Kaynak SHA a128723c40b2d2020bc40472162a731d718aa82e, CI 49805674694. Sonuç tamamlanmadan başarı iddia etme. Uygulama lisansı ve fiziksel cihaz kabulü açık.
+
+## v0.8.6 kesin CI doğrulaması — 16 Aralık 2026
+Kaynak commit: `a128723c40b2d2020bc40472162a731d718aa82e`. CI [49805674694](https://github.com/cisey/github-kontrol-merkezi/actions/runs/49805674694), job 153449013967: başarıyla tamamlandı. 49/49 birim testi, sıfır hata, app/sw sözdizimi, browser-smoke.mjs ve browser-audit.mjs başarılı. 500 sentetik depoda ana ve Rust paneli 50 kart, devam ve tüm liste araması; 8 ekran/tema kombinasyonu; ortak kota ve iki sürüm PWA testi geçti. Ana liste senkron filtre süresi 1,7–2,3 ms (CI, paint veya fiziksel cihaz ölçümü değil). Önceki 48 test ve regresyonlar korunuyor. Üçüncü bağımsız denetim için kaynak donduruldu. Gerçek cihaz, ekran okuyucu, lisans tercihi ve Web Locks olmayan ortam/başka IP sınırları açık. Canlı Pages bayt eşitliği bu adımda doğrulanmadı.
