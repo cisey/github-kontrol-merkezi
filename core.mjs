@@ -12,19 +12,21 @@ export function apiUrl(path){
 }
 function headerInt(headers,name){const value=headers.get(name);if(value===null||!/^\d+$/.test(value))return null;const n=Number(value);return Number.isSafeInteger(n)?n:null;}
 export class GitHubClient{
- constructor({fetcher=globalThis.fetch.bind(globalThis),now=Date.now}={}){this.fetcher=fetcher;this.now=now;this.cache=new Map();this.pending=new Map();this.remaining=null;this.reset=null;this.blockedUntil=0;this.queue=Promise.resolve();}
- budgetReason(bulk=false){const now=this.now();if(this.reset!==null&&now>=this.reset){this.remaining=null;this.reset=null;}if(now<this.blockedUntil)return 'API kota sınırı; tekrar: '+new Date(this.blockedUntil).toLocaleString('tr-TR');if(this.remaining===0)return 'API kotası tükendi.';if(bulk&&this.remaining!==null&&this.remaining<=5)return 'Toplu tarama durdu: son 5 API isteği ayrıntılar için ayrıldı.';return null;}
+ constructor({fetcher=globalThis.fetch.bind(globalThis),now=Date.now,quotaStorage=null,withLock=fn=>fn()}={}){this.fetcher=fetcher;this.now=now;this.cache=new Map();this.pending=new Map();this.remaining=null;this.reset=null;this.blockedUntil=0;this.queue=Promise.resolve();this.quotaStorage=quotaStorage;this.withLock=withLock;}
+ syncBudget(){try{const q=JSON.parse(this.quotaStorage?.getItem('gkm-api-budget-v1')||'null'),now=this.now();if(!q||!Number.isFinite(q.observed)||q.observed>now||now-q.observed>3600000)return;if(Number.isSafeInteger(q.remaining)&&q.remaining>=0&&Number.isFinite(q.reset)&&q.reset>now){if(this.reset===q.reset&&this.remaining!==null)this.remaining=Math.min(this.remaining,q.remaining);else if(this.reset===null||q.reset>=this.reset){this.remaining=q.remaining;this.reset=q.reset;}}if(Number.isFinite(q.blockedUntil)&&q.blockedUntil>now)this.blockedUntil=Math.max(this.blockedUntil,q.blockedUntil);}catch{}}
+ publishBudget(){try{if(this.quotaStorage)this.quotaStorage.setItem('gkm-api-budget-v1',JSON.stringify({remaining:this.remaining,reset:this.reset,blockedUntil:this.blockedUntil,observed:this.now()}));}catch{}}
+ budgetReason(bulk=false){const now=this.now();this.syncBudget();if(this.reset!==null&&now>=this.reset){this.remaining=null;this.reset=null;}if(now<this.blockedUntil)return 'API kota sınırı; tekrar: '+new Date(this.blockedUntil).toLocaleString('tr-TR');if(this.remaining===0)return 'API kotası tükendi.';if(bulk&&this.remaining!==null&&this.remaining<=5)return 'Toplu tarama durdu: son 5 API isteği ayrıntılar için ayrıldı.';return null;}
  async get(path,{force=false,bulk=false}={}){
   const url=apiUrl(path),cached=this.cache.get(path),now=this.now();
   if(!force&&cached&&now>=cached.time&&now-cached.time<TTL)return cached.data;
   if(this.pending.has(path))return this.pending.get(path);
-  const p=this.queue.then(async()=>{
+  const p=this.queue.then(()=>this.withLock(async()=>{
    const reason=this.budgetReason(bulk);if(reason)throw Error(reason);
    let res;
    try{res=await this.fetcher(url,{headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(15000),cache:'no-store',redirect:'error'});}
    catch(e){throw Error(e?.name==='TimeoutError'||e?.name==='AbortError'?'GitHub isteği zaman aşımına uğradı.':'GitHub bağlantısı kurulamadı.');}
    const n=headerInt(res.headers,'x-ratelimit-remaining'),reset=headerInt(res.headers,'x-ratelimit-reset');
-   if(n!==null)this.remaining=n;if(reset!==null)this.reset=reset*1000;
+   if(n!==null){this.remaining=n;if(reset===null&&this.quotaStorage&&(this.reset===null||this.reset<=this.now()))this.reset=this.now()+60000;}if(reset!==null)this.reset=reset*1000;
    if(this.remaining===0){if(this.reset===null||this.reset<=this.now())this.reset=this.now()+60000;this.blockedUntil=Math.max(this.blockedUntil,this.reset);}
    if(!res.ok){
     let message='';try{const error=await res.json();if(typeof error?.message==='string')message=error.message;}catch{}
@@ -33,14 +35,14 @@ export class GitHubClient{
      if(retry!==null&&retry>0)this.blockedUntil=Math.max(this.blockedUntil,this.now()+Math.min(retry,86400)*1000);
      else if(res.status===429||this.remaining===0||/secondary rate limit|abuse detection|rate limit exceeded/i.test(message))this.blockedUntil=Math.max(this.blockedUntil,this.now()+60000);
     }
-    throw Error('GitHub HTTP '+res.status+(this.now()<this.blockedUntil?' — kota sınırı':''));
+    this.publishBudget();throw Error('GitHub HTTP '+res.status+(this.now()<this.blockedUntil?' — kota sınırı':''));
    }
-   let data;try{data=await res.json();}catch{throw Error('GitHub yanıtı geçerli JSON değil.');}
+   this.publishBudget();let data;try{data=await res.json();}catch{throw Error('GitHub yanıtı geçerli JSON değil.');}
    validateEndpoint(url,data);
    this.cache.delete(path);this.cache.set(path,{time:this.now(),data});
    while(this.cache.size>120)this.cache.delete(this.cache.keys().next().value);
    return data;
-  });
+  }));
   this.queue=p.catch(()=>{});
   this.pending.set(path,p);try{return await p;}finally{this.pending.delete(path);}
  }

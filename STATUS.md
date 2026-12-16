@@ -40,3 +40,6 @@ v0.8.1 birim ve sözdizimi adımları geçti; Chromium henüz doğrulanmadı. GK
 
 ## v0.8.3
 v0.8.1 CI 49793002238: 38 birim ve sözdizimi geçti; Chromium son hesap değiştirme senaryosunda Custom görünürlüğü için zaman aşımı. Önceki arama yeni hesaba taşınıyordu. Hesap değişiminde arama/durum/favori filtresi sıfırlanır. Ortak kuyruk regresyonu sıra beklemesini doğrular; iki gecikmiş çağrı testi sınırlı bekleme kullanır. v0.8.3 CI bekliyor; hiçbir bulgu kapatılmadı.
+
+## v0.8.4 — denetim düzeltme paketi 4
+v0.8.3 CI 49793455797 tümü başarılı (43 birim ve çok sekmeli Chromium). GKM-04 ortak tarayıcı originindeki sekmeler için Web Locks API kuyruğu ve tarihli kota verisi paylaşımı; başka cihaz/IP ve Web Locks yoksa atomik garanti yok. GKM-11 sürüm tutarlı cache, bekleyen worker için açık güncelleme seçimi, açık sekmeler controllerchange ile yenilenir. GKM-13 50 kartlık gösterim, arama/filtre/tarama tüm eşleşen kayıtları kapsar. Ek Chromium kabul senaryoları: iki sürüm, yabancı cache, 500 kayıt, dört genişlik ve iki tema, iki sekme kota. Yeni CI bekliyor. Ekran okuyucu ve fiziksel Android kabulü yok. Uygulama lisansı sahibinin kararı; dış kod aktarılmadı.

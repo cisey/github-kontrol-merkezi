@@ -23,3 +23,5 @@ Denetlenen commit: 8c792563292df6241f6df1e54f0961de4f752eb0. Dot: 13 bulgu, 2 y�
 Paket 2: v0.8.2; ilk paketin birim testleri geçti, Chromium sonucu henüz doğrulanmadı. İkinci paket testleri CI bekliyor.
 
 Paket 3: v0.8.1 CI 49793002238 birim 38/38, Chromium hesap değişimi son senaryosunda başarısız. GKM-09 için hesap değişiminde filtre sıfırlama v0.8.3'e eklendi. GKM-03/04 ortak sıra testi iki istek arasındaki gerçek sıralamayı denetliyor. Son CI bekleniyor.
+
+Paket 4: v0.8.3 CI 49793455797 başarılı (43 birim + genişletilmiş Chromium). GKM-04 aynı origin sekmelerinde ortak Web Locks ve kota bilgisi; GKM-11 sürüm tutarlı kabuk, kullanıcı aktivasyonu, diğer sekmelerin yenilenmesi; GKM-13 50 kart sınırı ve 500 kayıt kabul testi. v0.8.4 CI bekleniyor. GKM-12 açık, GKM-10 ekran okuyucu ve GKM-11 fiziksel Android açık; hiçbir bulgu bağımsız yeniden kabul olmadan kapatılmadı.

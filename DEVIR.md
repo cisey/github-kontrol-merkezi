@@ -36,3 +36,6 @@ Bağımsız raporun 13 bulgusu AUDIT_TRACKER.md içinde. İlk paket yüksek veri
 
 ## v0.8.3
 v0.8.1 Chromium başarısızlığı hesap değişiminden kalan filtre nedeniyle; v0.8.3 adayında filtreler hesaplar arası sıfırlanır. Yeni kuyruk testinde ikinci GET ilk tamamlanana kadar beklemelidir, eski tüketici sonuç uygulamamalıdır. Test sonucu bekleniyor.
+
+## v0.8.4
+v0.8.3 CI başarılı. v0.8.4 ortak kota/Web Locks, PWA güncelleme kontrolü, 50 kartlık gösterim ve ölçek testleri eklendi. Yeni CI ve bağımsız denetim bekliyor. Ortak IP'nin başka kullanıcılarından gelen istekler kontrol edilemez. Fiziksel Android/ekran okuyucu ve lisans seçimi açık.
