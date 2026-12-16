@@ -18,3 +18,6 @@ v0.3.0 CI geçti. Sağlık kontrolleri puan üretmez; bilinmeyen, dikkat ve mevc
 
 ## v0.5.0
 Favoriler ve public depo snapshot ayrı hesap anahtarlarıyla localStorage'da; snapshot 7 gün, Actions özeti 24 saat sınırı. Offline liste açıkça tarihli, canlı değildir. Pages /pages uç noktası isteğe bağlı; canlı HTTP erişim testi değildir. Release varlıkları GitHub bağlantısıyla. CI ve gerçek cihaz kabulü bekleniyor. Sonraki: bağımsız denetim, dış lisans kaynakları ve hata/erişilebilirlik iyileştirmesi.
+
+## v0.6.0
+Actions iş listesi run ID ve varsa run_attempt ile sorgulanır; kısmi liste belirtilir. Açık Issue ve PR /issues yanıtındaki pull_request alanıyla ayrılır; dal kapsamlı değildir. İki özellik de isteğe bağlıdır, salt okunur. Tam log yerine GitHub bağlantısı. v0.5.0 CI geçti. v0.6.0 CI bekliyor. Sonraki: proje hareketleri görünümü, API ve PWA güvenilirliği, dış kaynak lisans incelemesi, bağımsız denetim.

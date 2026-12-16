@@ -22,3 +22,6 @@ v0.3.0 CI 49781683147 başarılı. Yeni: seçili commit SHA ile tutarlı kök be
 
 ## v0.5.0
 v0.4.0 CI 49783319629 başarılı. Favoriler hesap bazında yerel saklanır ve öne alınır; favori filtresi eklendi. Public depo listesi 7 güne kadar saklanır, ağ/kota hatasında veya offline tarihli liste kullanılır. Offline Actions yenileme kapalıdır. Sürüm varlıkları doğrudan GitHub bağlantısı ve boyutla gösterilir. Pages sorgusu isteğe bağlı, 404/403 gibi hatalar doğrulanamadı olarak gösterilir. Yeni birim ve tarayıcı testleri CI bekliyor. Gerçek cihaz kabulü bekliyor.
+
+## v0.6.0
+v0.5.0 CI 49783786063 başarılı (23 birim ve Chromium). Yeni: seçilen dalın Actions çalışmalarına ait iş/adım detayları, çalışma denemesi sabitleme, GitHub job bağlantıları, depo genelinde açık Issue/PR ayrımı (ilk 100 kayıt), ikisinin devir özetine eklenmesi. Tam Actions logu ve tüm sayfaların çekilmesi yok. 4 yeni birim testi ve Chromium senaryoları eklendi; CI ve canlı kabul bekliyor.

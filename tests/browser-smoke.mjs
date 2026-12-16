@@ -20,7 +20,7 @@ await page.route('https://api.github.com/**',async route=>{
  if(path==='/users/cisey/repos'){calls++;data=[repo];}
  else if(path==='/repos/cisey/example/branches')data=[{name:'main',commit:{sha:'aaaaaaaaaaaa'}},{name:'rust-migration',commit:{sha:'bbbbbbbbbbbb'}}];
  else if(path==='/repos/cisey/example/commits'){const rust=url.searchParams.get('sha')==='rust-migration';data=[{sha:rust?'bbbbbbbbbbbb':'aaaaaaaaaaaa',commit:{message:rust?'Rust change':'Main change'}}];}
- else if(path==='/repos/cisey/example/actions/runs'){if(url.searchParams.get('per_page')==='1')scanCalls++;const rust=url.searchParams.get('branch')==='rust-migration';data={workflow_runs:[{name:'CI',status:'completed',conclusion:rust?'failure':'success',head_branch:rust?'rust-migration':'main',head_sha:rust?'bbbbbbbbbbbb':'aaaaaaaaaaaa',html_url:'https://github.com/cisey/example/actions/runs/1'}]};}
+ else if(path==='/repos/cisey/example/actions/runs'){if(url.searchParams.get('per_page')==='1')scanCalls++;const rust=url.searchParams.get('branch')==='rust-migration';data={workflow_runs:[{id:rust?12:11,run_attempt:2,name:'CI',status:'completed',conclusion:rust?'failure':'success',head_branch:rust?'rust-migration':'main',head_sha:rust?'bbbbbbbbbbbb':'aaaaaaaaaaaa',html_url:'https://github.com/cisey/example/actions/runs/1'}]};}
  else if(path==='/repos/cisey/example/contents'){const rust=url.searchParams.get('ref')==='bbbbbbbbbbbb';data=[{type:'file',name:rust?'DEVIR.md':'README.md',html_url:'https://github.com/cisey/example/blob/'+(rust?'rust-migration/DEVIR.md':'main/README.md')}];}
  else if(path==='/repos/cisey/example/compare/main...rust-migration')data={status:'ahead',ahead_by:3,behind_by:0};
  else if(path==='/repos/cisey/example/contents/DEVIR.md'&&url.searchParams.get('ref')==='bbbbbbbbbbbb'){const b=Buffer.from('Rust kalan görev');data={type:'file',encoding:'base64',size:b.length,content:b.toString('base64')};}
@@ -28,6 +28,8 @@ await page.route('https://api.github.com/**',async route=>{
  else if(path==='/repos/cisey/example/git/trees/tree-b')data={truncated:false,tree:[{type:'blob',path:'rust/AUDIT_TRACKER.md'}]};
  else if(path==='/repos/cisey/example/contents/rust/AUDIT_TRACKER.md'&&url.searchParams.get('ref')==='bbbbbbbbbbbb'){const b=Buffer.from('Bağımsız denetim bulgusu');data={type:'file',encoding:'base64',size:b.length,content:b.toString('base64')};}
  else if(path==='/repos/cisey/example/releases')data=[{tag_name:'v1',html_url:'https://github.com/cisey/example/releases/tag/v1',assets:[{name:'example.exe',size:1048576,browser_download_url:'https://github.com/cisey/example/releases/download/v1/example.exe'}]}];
+ else if(path==='/repos/cisey/example/actions/runs/12/attempts/2/jobs')data={total_count:1,jobs:[{name:'Rust build',status:'completed',conclusion:'failure',html_url:'https://github.com/cisey/example/actions/runs/12/job/99',steps:[{name:'cargo test',status:'completed',conclusion:'failure'}]}]};
+ else if(path==='/repos/cisey/example/issues')data=[{number:1,title:'Fix test',state:'open',html_url:'https://github.com/cisey/example/issues/1'},{number:2,title:'Rust PR',state:'open',pull_request:{},html_url:'https://github.com/cisey/example/pull/2'}];
  else if(path==='/repos/cisey/example/pages')data={html_url:'https://cisey.github.io/example/',status:'built',source:{branch:'main',path:'/'}};
  else{await route.fulfill({status:404,headers,json:{message:'unexpected route'}});return;}
  await route.fulfill({status:200,headers,json:data});
@@ -65,6 +67,15 @@ assert.match(branchText,/Rust change/);
 assert.match(branchText,/DEVIR.md/);
 assert.doesNotMatch(branchText,/Main change|README.md/);
 assert.equal(await page.locator('#copy').isEnabled(),true);
+await page.getByText('Actions iş ve adım ayrıntıları',{exact:true}).click();
+await page.getByRole('button',{name:'İşleri göster'}).click();
+await page.getByText('cargo test',{exact:true}).waitFor({timeout:10000});
+assert.match(await page.locator('.job-group').innerText(),/failure/);
+await page.getByText('Açık Issue ve Pull Request',{exact:true}).click();
+await page.getByRole('button',{name:'Açık işleri getir'}).click();
+await page.locator('#work-result a').first().waitFor({timeout:10000});
+assert.equal(await page.locator('#work-result a').count(),2);
+assert.match(await page.locator('#work-result').innerText(),/1 Issue · 1 PR/);
 await page.getByRole('button',{name:'Varsayılan dalla karşılaştır'}).click();
 await page.waitForFunction(()=>document.querySelector('#compare-result').textContent.includes('3 ileri / 0 geri'));
 await page.getByRole('button',{name:'Oku',exact:true}).click();
@@ -96,7 +107,7 @@ assert.equal(scanCalls,2);
 await page.evaluate(()=>navigator.serviceWorker.ready);
 await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 assert.equal(await page.evaluate(async()=>{const m=await (await fetch('./manifest.webmanifest')).json();return m.display==='standalone'&&m.scope==='./';}),true);
-assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.5.0');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
+assert.equal(await page.evaluate(async()=>{const c=await caches.open('gkm-shell-v0.6.0');return !!(await c.match(new URL('./index.html',location.href).href));}),true);
 await page.context().setOffline(true);
 await page.reload();
 await page.locator('#offline-notice').waitFor({state:'visible',timeout:10000});
