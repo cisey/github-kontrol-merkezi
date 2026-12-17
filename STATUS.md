@@ -1,5 +1,10 @@
 # Durum — 16 Aralık 2026
 
+## 18 Aralık 2026 · README bağlantısı
+
+Canlı site adresi README’de URL olarak görünür ve tıklanabilir hâle getirildi. Uygulama ve sürüm değişmedi.
+
+
 v0.1 başlangıç: depo keşfi, arama, son Actions çalışması, proje detayları ve devir özeti, tema. GitHub'a aktarılan sürümün CI, gerçek API ve mobil tarayıcı kabulü henüz doğrulanmadı. Yerelde ayrı geliştirme paketinde 8 birim testi geçti; bu sonuç uzaktaki dosyalar için CI kanıtı değildir.
 
 ## v0.1.1

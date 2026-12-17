@@ -2,7 +2,9 @@
 
 Türkçe, mobil öncelikli, ücretsiz ve salt okunur kişisel GitHub takip paneli. Sürüm: **v1.0.0**. Uygulama yalnız herkese açık depoları okur; varsayılan hesap cisey. Sunucu, ücretli servis ve kullanıcı token'ı gerektirmez.
 
-**[Uygulamayı aç](https://cisey.github.io/github-kontrol-merkezi/)** · [Sürümler](https://github.com/cisey/github-kontrol-merkezi/releases) · [Kullanım kılavuzu](KULLANIM.md) · [Değişiklik geçmişi](CHANGELOG.md)
+🌐 **Canlı site:** [https://cisey.github.io/github-kontrol-merkezi/](https://cisey.github.io/github-kontrol-merkezi/)
+
+[Sürümler](https://github.com/cisey/github-kontrol-merkezi/releases) · [Kullanım kılavuzu](KULLANIM.md) · [Değişiklik geçmişi](CHANGELOG.md)
 
 ## Özellikler
 

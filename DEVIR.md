@@ -1,4 +1,9 @@
 # Proje devri
+
+## 18 Aralık 2026 · README bağlantısı
+
+Canlı site adresi README’de URL olarak görünür ve tıklanabilir hâle getirildi. Uygulama ve sürüm değişmedi.
+
 Bağımlılıksız HTML/CSS/JavaScript, REST API yalnız GET. Varsayılan kullanıcı cisey. Bilinmeyen durum başarı değildir. İlk sürümün API ve tarayıcı kabulü henüz yapılmadı. README, STATUS ve bu belge her aşamada güncellenecek.
 
 ## v0.1.1
