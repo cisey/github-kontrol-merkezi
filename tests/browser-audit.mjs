@@ -48,7 +48,7 @@ try{
  await a.locator('#apply-update').click();
  await Promise.all([a.waitForFunction(v=>document.querySelector('footer')?.textContent.includes(v),next),b.waitForFunction(v=>document.querySelector('footer')?.textContent.includes(v),next)]);
  await context.setOffline(true);await a.reload();await a.locator('#repos article').first().waitFor();assert.match(await a.locator('footer').innerText(),/v1\.0\.1-test/);
- const keys=await a.evaluate(()=>caches.keys());assert(keys.includes('foreign-cache-audit'));assert(keys.includes('gkm-shell-v'+next));assert(!keys.includes('gkm-shell-v'+version));
+ const keys=await a.evaluate(()=>caches.keys());assert(keys.includes('foreign-cache-audit'));assert(keys.includes('gkm-shell-v'+next+'-footer'));assert(!keys.includes('gkm-shell-v'+version+'-footer'));
  assert.deepEqual(errors,[]);
  console.log('GKM audit: 500 repositories, layout/filter measurements:',JSON.stringify(measurements));
  console.log('GKM audit: shared quota and two-version PWA passed.');
