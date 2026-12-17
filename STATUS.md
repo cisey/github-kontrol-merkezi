@@ -63,3 +63,6 @@ Dot'un v0.8.6 üçüncü raporu kişisel salt okunur günlük kullanım için ka
 
 ## v1.0.0 sürüm hazırlığı — 16 Aralık 2026
 v0.8.7 kaynak `0cc8e45286b4ebc50bf285f038572a01a94772d1` CI 49811349262/job 153468933262: 51/51 birim, iki Chromium, 8 ekran/tema ve 500 sentetik repo; GKM-16/17 regresyonları geçti. Üçüncü bağımsız kabul yalnız v0.8.6 için; v0.8.7 sonraki geliştirici CI'ı. v1.0.0 sürüm etiketi ve PWA cache sürümü, kullanım/README/CHANGELOG/ROADMAP/RELEASE_NOTES düzenlendi; işlev değiştirilmedi. v1.0.0 CI sonucu henüz bekleniyor. Release job yalnız main push commit mesajı 'Release v1.0.0' ve test başarı şartıyla, GitHub geçici GITHUB_TOKEN (yalnız release job contents:write) kullanır; uygulama token almaz. Fiziksel Android/ekran okuyucu, lisans ve Web Locks/başka IP sınırları açık. Eski denetim belgeleri korunur.
+
+## Alt bilgi bağlantıları
+Ana proje sayfası bağlantısı alt bilgiye eklendi. Mevcut depo bağlantısı ve README’deki canlı uygulama adresi korundu. Daha önce kurulmuş uygulamaların yeni alt bilgiyi alabilmesi için yalnızca PWA kabuk önbelleğinin anahtarı yenilendi; uygulama sürümü ve verileri değişmedi.
