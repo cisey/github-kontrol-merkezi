@@ -75,3 +75,7 @@ v0.8.7 kaynak `0cc8e45286b4ebc50bf285f038572a01a94772d1` CI 49811349262/job 1534
 
 ## Alt bilgi bağlantıları
 Ana proje sayfası bağlantısı alt bilgiye eklendi. Mevcut depo bağlantısı ve README’deki canlı uygulama adresi korundu. Daha önce kurulmuş uygulamaların yeni alt bilgiyi alabilmesi için yalnızca PWA kabuk önbelleğinin anahtarı yenilendi; uygulama sürümü ve verileri değişmedi.
+
+## 2026-12-18 — Depo temizliği
+
+v1.0.0 için tek seferlik yayın işi kaldırıldı; [yayımlanan sürüm ve notları](https://github.com/cisey/github-kontrol-merkezi/releases/tag/v1.0.0) yerinde. Ayrı yol haritasındaki bakım öncelikleri README’ye alındı. Uygulama dosyaları, test adımları ve tarihsel denetim belgeleri değişmedi.

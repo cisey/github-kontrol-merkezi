@@ -6,6 +6,16 @@ Türkçe, mobil öncelikli, ücretsiz ve salt okunur kişisel GitHub takip panel
 
 [Sürümler](https://github.com/cisey/github-kontrol-merkezi/releases) · [Kullanım kılavuzu](KULLANIM.md) · [Değişiklik geçmişi](CHANGELOG.md)
 
+## Ne işe yarar?
+
+Bu, GitHub depoların için tek ekranda bir durum tablosu. Örneğin Türkiye Atlası ve Yemek’i favoriye ekle. **Favoriler → Akıllı tara** ile bu iki deponun son otomatik işi (GitHub Actions) başarılı mı, hata mı vermiş, devam mı ediyor görebilirsin. Bir sorun varsa karttaki **Son çalışma** bağlantısından GitHub kaydını aç. **Detay / devir** ile istersen dalı, commit’i ve devir belgelerini inceleyebilirsin.
+
+**Tarama kodu denetlemez ve hiçbir şeyi değiştirmez.** Yeşil rozet yalnızca son Actions çalışması içindir; sitenin canlı olduğunu, ana dalın sağlam olduğunu veya tüm testlerin geçtiğini tek başına göstermez.
+
+### Kalan istek ne demek?
+
+Panel bu bilgileri doğrudan GitHub’ın REST API’sinden alır. GitHub, kötüye kullanımı önlemek için hesapsız sorguları IP adresi başına normalde **saatte 60 istekle** sınırlar. Son Actions durumunu yenilemek, sorgulanan her depo için genelde bir istek kullanır. **Akıllı tara** yakın zamanda bakılan ve değişmemiş depoları atlar. **Depoları yenile** bu kontrolü atlayıp filtredeki depoları tekrar sorgular; toplu tarama ayrıntılar için son 5 isteği ayırır. Bu bir ücret, ChatGPT kotası veya saat başına 60 tarama demek değildir. [GitHub kota belgesi](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
+
 ## Özellikler
 
 - Depo arama, durum filtreleri, favoriler ve seçili hesap hatırlama.
@@ -21,11 +31,13 @@ Türkçe, mobil öncelikli, ücretsiz ve salt okunur kişisel GitHub takip panel
 
 ## Sınırlar
 
-Anonim GitHub REST kotası genellikle IP başına 60/saat; toplu taramada 5 istek ayrılır. Aynı origin ve Web Locks destekli sekmeler ortak kota bilgisini paylaşır, başka cihaz/IP veya kilitsiz tarayıcı için atomik garanti yoktur. Actions son çalışma rozeti main veya bütün workflow'ların sağlığı değildir; kritik karar için GitHub dalı, SHA ve gerçek yayın kontrol edilir. Depo listesi 7 gün, son Actions kayıtları 24 saat saklanabilir; eski veri canlı doğrulama değildir. PWA kurulumu destekleyen tarayıcıya bağlıdır; fiziksel Android ve ekran okuyucu kabulü yapılmadı. Özel depo, OAuth, workflow tetikleme ve depo yazma kapsam dışı.
+Aynı origin ve Web Locks destekli sekmeler ortak kota bilgisini paylaşır, başka cihaz/IP veya kilitsiz tarayıcı için atomik garanti yoktur. Actions son çalışma rozeti main veya bütün workflow'ların sağlığı değildir; kritik karar için GitHub dalı, SHA ve gerçek yayın kontrol edilir. Depo listesi 7 gün, son Actions kayıtları 24 saat saklanabilir; eski veri canlı doğrulama değildir. PWA kurulumu destekleyen tarayıcıya bağlıdır; fiziksel Android ve ekran okuyucu kabulü yapılmadı. Özel depo, OAuth, workflow tetikleme ve depo yazma kapsam dışı.
 
 ## Geliştirme ve bakım
 
-[Durum](STATUS.md) · [Yol haritası](ROADMAP.md) · [Devir](DEVIR.md) · [Ajan talimatları](AGENTS.md) · [Üçüncü taraflar](THIRD_PARTY.md)
+[Durum](STATUS.md) · [Devir](DEVIR.md) · [Ajan talimatları](AGENTS.md) · [Üçüncü taraflar](THIRD_PARTY.md)
+
+Bakım önceliği yeni özellik değil, gerçek kullanımda görülen hatalar. Fiziksel Android’de kurulum, güncelleme ve çevrimdışı kullanım ile ekran okuyucu kontrolü açık. [Bilinen sınırlamalar](AUDIT_TRACKER.md).
 
 Test: `node --test core.test.mjs`, `node --check app.mjs`, `node --check sw.js`. Chromium: `npm install --no-save --package-lock=false playwright@1.56.1`, `npx playwright install chromium`, `node tests/browser-smoke.mjs`, `node tests/browser-audit.mjs`. CI kontrollü API yanıtlarıyla çalışır; fiziksel cihaz veya canlı uçtan uca test değildir.
 

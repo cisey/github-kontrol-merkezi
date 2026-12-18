@@ -6,6 +6,9 @@
 4. Hareketler: son push ve bilinen Actions olayları; tam tarihçe değildir. Rust geçişi: ilk 100 dalda rust-migration aranır; bulunan dal, kısmi liste, hata ve denenmemiş kayıtlar ayrıdır. Dalın varlığı geçişin bittiği anlamına gelmez.
 5. PWA: Android Chrome menüsünden Ana ekrana ekle / Uygulamayı yükle (seçenek adı değişebilir). İlk başarılı çevrimiçi açılıştan sonra çevrimdışı kabuk ve tarihli saklanan veriler açılabilir. Yeni sürüm bildirimi geldiğinde Güncelle ve yenile; açık sekmeler de yenilenebilir.
 
+## Kota sayacı
+Kalan API isteği, GitHub’dan kaç sorgu daha yapılabileceğini gösterir. Yalnız birkaç projeye bakacaksan yıldızla, Favoriler’i aç ve Akıllı tara’ya dokun. Tüm depoları tekrar sorgulaman gerekmez.
+
 ## Telefon kabul kontrolü
 - Uygulama açılıyor ve depo listesi yükleniyor mu?
 - Bir favori ekle, iki sekmede görünümünü kontrol et.
