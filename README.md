@@ -33,4 +33,4 @@ Test: `node --test core.test.mjs`, `node --check app.mjs`, `node --check sw.js`.
 
 [Bulgu takibi](AUDIT_TRACKER.md) · [İlk denetim](AUDIT_REQUEST.md) · [İkinci](SECOND_AUDIT_REQUEST.md) · [Üçüncü](THIRD_AUDIT_REQUEST.md). v0.8.6 üçüncü bağımsız denetimde kişisel salt okunur günlük kullanım için kabul edildi; v0.8.7 son dar düzeltmelerin CI'ı başarılı. v1.0.0 aynı işlevleri sürüm ve belge düzeniyle sunar. Bağımsız kabulün kapsamı v0.8.6'dır, sonraki sürümler için aynı raporun yeniden yürütüldüğü iddia edilmez.
 
-Uygulamanın dağıtım lisansı henüz sahibi tarafından seçilmedi. Public depo tek başına yeniden kullanım izni değildir. Üçüncü taraf kod aktarımı yapılmadı; lisans kayıtları THIRD_PARTY.md'de.
+Uygulamanın özgün kodu [MIT lisansı](LICENSE) ile yayımlanır. Üçüncü taraf içerikler, API verileri ve marka unsurları bu lisansa dahil değildir. Kaynak ve lisans notları için [THIRD_PARTY.md](THIRD_PARTY.md).

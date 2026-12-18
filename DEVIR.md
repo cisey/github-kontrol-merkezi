@@ -1,5 +1,9 @@
 # Proje devri
 
+## 18 Aralık 2026 · Kod lisansı
+
+Sahibinin isteğiyle özgün uygulama koduna [MIT lisansı](LICENSE) eklendi. Üçüncü taraf içeriklerin koşulları değişmedi. Değişiklik belge ve lisans dosyalarıyla sınırlı; uygulama ve veri dosyaları değişmedi.
+
 ## 18 Aralık 2026 · README bağlantısı
 
 Canlı site adresi README’de URL olarak görünür ve tıklanabilir hâle getirildi. Uygulama ve sürüm değişmedi.
