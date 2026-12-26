@@ -1,5 +1,9 @@
 # Değişiklik geçmişi
 
+## v1.0.1 — 2026-12-26 (denetim sonrası aday)
+- Bağımsız 26 Aralık raporu 01–10: dal/Actions güncelliği, sayısal depo kimliği, kısmi PWA kabuğu, Actions kanıtı, Markdown ve ön sürüm, public görünürlük, kota, süre sonu, mobil taşma ve sayfalama güvenliği.
+- Kimliksiz eski sonuçlar ve eski snapshot yeniden sorgu ister; favori anahtarları değişmedi. Yayın ve gerçek cihaz kabulü ayrı.
+
 ## v1.0.0 — 2026-12-16
 - İlk kararlı kişisel kullanım sürümü adayı: v0.8.7 işlevleri korunur; PWA kabuk sürümü, README, kullanım ve bakım belgeleri güncellendi.
 - Sürüm CI'ı başarılı olursa GitHub Release yayımlanır. Fiziksel cihaz/ekran okuyucu ve lisans seçimi açık.
