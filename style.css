@@ -22,3 +22,6 @@ main{padding:12px 12px 20px}header{margin-bottom:10px}h1{font-size:clamp(19px,4.
 .update-notice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid var(--accent);border-radius:8px;font-size:13px;margin:8px 0}.update-notice span{flex:1;min-width:150px}.update-notice button{min-height:36px}#load-more{width:100%;margin:8px 0}summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 #rust-search{width:100%;margin-top:8px}#rust-more{width:100%;margin:8px 0}
+
+/* Audit 09: a long branch name must not expand the card or viewport. */
+.repo-top .status{min-width:0;flex-shrink:1;overflow-wrap:anywhere;max-width:45%}.repo-name{flex:1;min-width:0}#quota{margin:4px 0;overflow-wrap:anywhere}

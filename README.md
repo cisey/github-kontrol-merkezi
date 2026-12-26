@@ -1,6 +1,6 @@
 # GitHub Kontrol Merkezi
 
-Türkçe, mobil öncelikli, ücretsiz ve salt okunur kişisel GitHub takip paneli. Sürüm: **v1.0.0**. Uygulama yalnız herkese açık depoları okur; varsayılan hesap cisey. Sunucu, ücretli servis ve kullanıcı token'ı gerektirmez.
+Türkçe, mobil öncelikli, ücretsiz ve salt okunur kişisel GitHub takip paneli. Sürüm adayı: **v1.0.1**. Uygulama yalnız herkese açık depoları okur; varsayılan hesap cisey. Sunucu, ücretli servis ve kullanıcı token'ı gerektirmez.
 
 🌐 **Canlı site:** [https://cisey.github.io/github-kontrol-merkezi/](https://cisey.github.io/github-kontrol-merkezi/)
 
@@ -31,7 +31,7 @@ Panel bu bilgileri doğrudan GitHub’ın REST API’sinden alır. GitHub, köt�
 
 ## Sınırlar
 
-Aynı origin ve Web Locks destekli sekmeler ortak kota bilgisini paylaşır, başka cihaz/IP veya kilitsiz tarayıcı için atomik garanti yoktur. Actions son çalışma rozeti main veya bütün workflow'ların sağlığı değildir; kritik karar için GitHub dalı, SHA ve gerçek yayın kontrol edilir. Depo listesi 7 gün, son Actions kayıtları 24 saat saklanabilir; eski veri canlı doğrulama değildir. PWA kurulumu destekleyen tarayıcıya bağlıdır; fiziksel Android ve ekran okuyucu kabulü yapılmadı. Özel depo, OAuth, workflow tetikleme ve depo yazma kapsam dışı.
+Aynı origin ve Web Locks destekli sekmeler ortak kota bilgisini paylaşır, başka cihaz/IP veya kilitsiz tarayıcı için atomik garanti yoktur. Actions son çalışma rozeti main veya bütün workflow'ların sağlığı değildir; kritik karar için GitHub dalı, SHA ve gerçek yayın kontrol edilir. Depo snapshot kayıtlarının okuma sınırı 7 gün, Actions kayıtlarının 24 saattir. Panel açıldığında ve açık/görünürken süresi dolan kendi kayıtlarını seçici temizler (kapalıyken temizlik çalışmaz). Eski kimliksiz Actions ve görünürlüğü kanıtlanmamış önceki snapshot tekrar doğrulanana kadar kullanılmaz; çevrimiçi Yükle ve Akıllı tara gerekir. Favoriler korunur; kısmi liste son doğrulanmış snapshot’ı ezmez. Ayrıntı ve Rust sorguları güncel ağ verisini ister ve gözlem zamanını gösterir; eski açık devir raporu güncel kabul edilmez. PWA kurulumu destekleyen tarayıcıya bağlıdır; fiziksel Android ve ekran okuyucu kabulü yapılmadı. Özel depo, OAuth, workflow tetikleme ve depo yazma kapsam dışı.
 
 ## Geliştirme ve bakım
 
@@ -39,7 +39,7 @@ Aynı origin ve Web Locks destekli sekmeler ortak kota bilgisini paylaşır, ba�
 
 Bakım önceliği yeni özellik değil, gerçek kullanımda görülen hatalar. Fiziksel Android’de kurulum, güncelleme ve çevrimdışı kullanım ile ekran okuyucu kontrolü açık. [Bilinen sınırlamalar](AUDIT_TRACKER.md).
 
-Test: `node --test core.test.mjs`, `node --check app.mjs`, `node --check sw.js`. Chromium: `npm install --no-save --package-lock=false playwright@1.56.1`, `npx playwright install chromium`, `node tests/browser-smoke.mjs`, `node tests/browser-audit.mjs`. CI kontrollü API yanıtlarıyla çalışır; fiziksel cihaz veya canlı uçtan uca test değildir.
+Test: `node --test core.test.mjs`, `node --check app.mjs`, `node --check sw.js`. Chromium: `npm install --no-save --package-lock=false playwright@1.56.1`, `npx playwright install chromium`, `node tests/browser-smoke.mjs`, `node tests/browser-audit.mjs`, `node tests/browser-regression.mjs`. CI kontrollü API yanıtlarıyla çalışır; fiziksel cihaz veya canlı uçtan uca test değildir.
 
 ## Denetim ve lisans
 

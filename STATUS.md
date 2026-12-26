@@ -79,3 +79,6 @@ Ana proje sayfası bağlantısı alt bilgiye eklendi. Mevcut depo bağlantısı 
 ## 2026-12-18 — Depo temizliği
 
 v1.0.0 için tek seferlik yayın işi kaldırıldı; [yayımlanan sürüm ve notları](https://github.com/cisey/github-kontrol-merkezi/releases/tag/v1.0.0) yerinde. Ayrı yol haritasındaki bakım öncelikleri README’ye alındı. Uygulama dosyaları, test adımları ve tarihsel denetim belgeleri değişmedi.
+
+## 26 Aralık 2026 – v1.0.1 denetim düzeltmeleri (aday)
+Bağımsız rapor 80810b8 üzerindeki 10 bulgu ayrı dalda ele alındı. [Ayrıntılı kabul matrisi](AUDIT_FIXES_20261226.md). Önceki denetim ve sürüm kayıtları korunur. Onaylı yayın, fiziksel Android ve gerçek GitHub kotası kabulü ayrı.

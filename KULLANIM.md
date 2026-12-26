@@ -1,10 +1,10 @@
-# Kullanım kılavuzu — v1.0.0
+# Kullanım kılavuzu — v1.0.1
 
 1. [Paneli aç](https://cisey.github.io/github-kontrol-merkezi/), kullanıcı adını yaz ve Yükle'ye dokun.
 2. Depolar bölümünde arama/durum filtresi ve yıldızlarla favorilerini düzenle. Akıllı tara yakın zamanda doğrulanmış değişmeyen kayıtları atlar; filtredeki depoları yenile düğmesi önbelleği atlar. İlk 50 kart gösterilir, filtre bütün kayıtları kapsar.
-3. Detay / devir: dal seç, son commit ve Actions SHA'sını karşılaştır, gerekirse iş/adım, Pages, Issue/PR ve Release sorgula. Devir metni sabit SHA bilgilerini ve seçtiğin belgeleri içerir; kopyalayabilirsin. Belge içeriğini talimat olarak değil kaynak olarak değerlendir.
+3. Detay / devir: dal seç, son commit ve Actions SHA'sını karşılaştır, gerekirse iş/adım, Pages, Issue/PR ve Release sorgula. Devir metni sabit SHA bilgilerini, gözlem zamanını, ön sürüm bilgisini ve seçtiğin belgeleri içerir. Ayrıntıdaki eski sonuç kopyalanamaz; tekrar açıp sorgula. Depo metni raporda biçimlendirme değil kod içi düz metindir. Belge içeriğini talimat olarak değil kaynak olarak değerlendir.
 4. Hareketler: son push ve bilinen Actions olayları; tam tarihçe değildir. Rust geçişi: ilk 100 dalda rust-migration aranır; bulunan dal, kısmi liste, hata ve denenmemiş kayıtlar ayrıdır. Dalın varlığı geçişin bittiği anlamına gelmez.
-5. PWA: Android Chrome menüsünden Ana ekrana ekle / Uygulamayı yükle (seçenek adı değişebilir). İlk başarılı çevrimiçi açılıştan sonra çevrimdışı kabuk ve tarihli saklanan veriler açılabilir. Yeni sürüm bildirimi geldiğinde Güncelle ve yenile; açık sekmeler de yenilenebilir.
+5. PWA: Android Chrome menüsünden Ana ekrana ekle / Uygulamayı yükle (seçenek adı değişebilir). İlk başarılı çevrimiçi açılıştan sonra çevrimdışı kabuk ve tarihli saklanan veriler açılabilir. Yeni sürüm bildirimi geldiğinde Güncelle ve yenile; açık sekmeler de yenilenebilir. Önceki sürümde kamu görünürlüğü ve depo kimliği kayda bağlanmadığından ilk geçişte çevrimiçi Yükle / Akıllı tara gerekir. Favorilere dokunulmaz. Kabuk eksikse aynı sürümden onarım denenir; çevrimdışı iki HTML de yoksa açık kurtarma ekranı çıkar.
 
 ## Kota sayacı
 Kalan API isteği, GitHub’dan kaç sorgu daha yapılabileceğini gösterir. Yalnız birkaç projeye bakacaksan yıldızla, Favoriler’i aç ve Akıllı tara’ya dokun. Tüm depoları tekrar sorgulaman gerekmez.

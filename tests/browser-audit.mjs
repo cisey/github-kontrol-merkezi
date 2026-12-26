@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-const root='/github-kontrol-merkezi/',version='1.0.0',next='1.0.1-test';
+const root='/github-kontrol-merkezi/',version='1.0.1',next='1.0.2-test';
 let deployed=version;
 const names=['index.html','app.mjs','core.mjs','style.css','sw.js','manifest.webmanifest','icon-192.svg','icon-512.svg','icon-maskable.svg'];
 const mime={html:'text/html',mjs:'text/javascript',js:'text/javascript',css:'text/css',webmanifest:'application/manifest+json',svg:'image/svg+xml'};
@@ -12,13 +12,13 @@ let browser;
 try{
  browser=await chromium.launch({headless:true});
  const context=await browser.newContext(),url='http://127.0.0.1:'+server.address().port+root;
- const repos=Array.from({length:500},(_,i)=>({id:i+1,name:'project-'+String(i).padStart(3,'0'),full_name:'cisey/project-'+String(i).padStart(3,'0'),default_branch:'main',description:'Ölçek testi '+i,html_url:'https://github.com/cisey/project-'+String(i).padStart(3,'0'),pushed_at:'2026-12-16T00:00:00Z'}));
+ const repos=Array.from({length:500},(_,i)=>({id:i+1,private:false,name:'project-'+String(i).padStart(3,'0'),full_name:'cisey/project-'+String(i).padStart(3,'0'),default_branch:'main',description:'Ölçek testi '+i,html_url:'https://github.com/cisey/project-'+String(i).padStart(3,'0'),pushed_at:'2026-12-16T00:00:00Z'}));
  let actionCalls=0,remaining=59;
  await context.route('https://api.github.com/**',async route=>{
   const req=route.request(),u=new URL(req.url()),headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'accept,x-github-api-version','access-control-expose-headers':'x-ratelimit-remaining,x-ratelimit-reset','x-ratelimit-remaining':String(remaining),'x-ratelimit-reset':String(Math.floor(Date.now()/1000)+1800)};
   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
   if(u.pathname==='/users/cisey/repos'){const n=Number(u.searchParams.get('page'));return route.fulfill({status:200,headers,json:repos.slice((n-1)*100,n*100)});}
-  if(u.pathname.endsWith('/actions/runs')){actionCalls++;remaining--;headers['x-ratelimit-remaining']=String(remaining);return route.fulfill({status:200,headers,json:{workflow_runs:[]}});}
+  if(u.pathname.endsWith('/actions/runs')){actionCalls++;remaining--;headers['x-ratelimit-remaining']=String(remaining);return route.fulfill({status:200,headers,json:{total_count:0,workflow_runs:[]}});}
   return route.fulfill({status:404,headers,json:{}});
  });
  const a=await context.newPage(),b=await context.newPage(),errors=[];for(const p of [a,b])p.on('pageerror',e=>errors.push(e.message));
@@ -43,11 +43,11 @@ try{
  deployed=next;
  await a.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
  await a.locator('#apply-update').waitFor({state:'visible'});
- await context.setOffline(true);await a.reload();await a.locator('#apply-update').waitFor({state:'visible'});assert.match(await a.locator('footer').innerText(),/v1\.0\.0/);
+ await context.setOffline(true);await a.reload();await a.locator('#apply-update').waitFor({state:'visible'});assert.match(await a.locator('footer').innerText(),/v1\.0\.1/);
  await context.setOffline(false);
  await a.locator('#apply-update').click();
  await Promise.all([a.waitForFunction(v=>document.querySelector('footer')?.textContent.includes(v),next),b.waitForFunction(v=>document.querySelector('footer')?.textContent.includes(v),next)]);
- await context.setOffline(true);await a.reload();await a.locator('#repos article').first().waitFor();assert.match(await a.locator('footer').innerText(),/v1\.0\.1-test/);
+ await context.setOffline(true);await a.reload();await a.locator('#repos article').first().waitFor();assert.match(await a.locator('footer').innerText(),/v1\.0\.2-test/);
  const keys=await a.evaluate(()=>caches.keys());assert(keys.includes('foreign-cache-audit'));assert(keys.includes('gkm-shell-v'+next+'-footer'));assert(!keys.includes('gkm-shell-v'+version+'-footer'));
  assert.deepEqual(errors,[]);
  console.log('GKM audit: 500 repositories, layout/filter measurements:',JSON.stringify(measurements));
