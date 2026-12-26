@@ -107,3 +107,10 @@ test('Audit 10 drifting pagination duplicates: partial cannot overwrite verified
  const c=new GitHubClient({fetcher:async u=>new Response(JSON.stringify(new URL(u).searchParams.get('page')==='1'?Array.from({length:100},(_,i)=>r(i+1)):[r(100)]))});
  const result=await c.repos('x');assert.equal(result.repos.length,100);assert(result.unstable&&result.truncated);assert(!saveRepoSnapshot(s,'x',result,2000));assert.equal(readRepoSnapshot(s,'x',2000).repos[0].id,1);
 });
+
+test('Audit 04 empty saved state requires explicit total_count zero, not missing evidence',()=>{
+ const repo=secureRepo(),entry={repoId:repo.id,state:'empty',run:null,pushedAt:'same',checkedAt:1000};
+ assert(!actionFresh(repo,entry,1100));assert(!actionFresh(repo,{...entry,totalCount:2},1100));assert(actionFresh(repo,{...entry,totalCount:0},1100));
+ const store=memoryStorage();writeActionRecord(store,'x',repo,{...entry,totalCount:0},1000);
+ assert(actionFresh(repo,readSavedActions(store,'x',[repo],1100)[repo.full_name],1100));
+});

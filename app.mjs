@@ -23,7 +23,7 @@ async function scan(force=false){
   const budget=client.budgetReason(true);if(budget){stopReason=budget;break;}
   const path='/repos/'+r.full_name+'/actions/runs?per_page=1',pending=client.pending.has(path),attemptAt=client.pendingSince.get(path)??Date.now();let incoming;
   if(pending){shared++;note('Mevcut istek bekleniyor: '+r.name+' · Yeni GET gönderilmedi.');}
-  try{const data=await client.get(path,{force:true,bulk:true});if(!current())break;const run=validatedRuns(data)[0];incoming={repoId:r.id,state:runState(run),run,checkedAt:client.cache.get(path)?.time??Date.now(),resultAt:attemptAt,attemptAt,pushedAt:r.pushed_at};client.invalidateRepo(r.full_name);delete rustResults[r.full_name];invalidateDetail(r);}
+  try{const data=await client.get(path,{force:true,bulk:true});if(!current())break;const run=validatedRuns(data)[0];incoming={repoId:r.id,state:runState(run),run,totalCount:data.total_count,checkedAt:client.cache.get(path)?.time??Date.now(),resultAt:attemptAt,attemptAt,pushedAt:r.pushed_at};client.invalidateRepo(r.full_name);delete rustResults[r.full_name];invalidateDetail(r);}
   catch(e){if(!current())break;const budget=client.budgetReason(true);if(budget&&/Toplu tarama durdu|API kotası tükendi|API kota sınırı; tekrar/.test(e.message)){stopReason=budget;break;}incoming={repoId:r.id,state:'error',error:e.message,attemptAt};errors++;}
   if(!current())break;
   const persist=()=>{if(!current())return null;const merged=mergeActionRecord(states[r.full_name],incoming);const result=writeActionRecord(storage(),owner,r,merged);return {entry:result.entry||merged,persisted:result.persisted};};

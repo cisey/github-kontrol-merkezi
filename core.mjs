@@ -110,7 +110,7 @@ export function actionFresh(repo,entry,now=Date.now()){if(!entry||!Number.isSafe
 const legacyActionKey=(owner,name)=>'gkm-action-v2:'+owner.toLowerCase()+':'+encodeURIComponent(name);
 const actionKey=(owner,repo)=>'gkm-action-v3:'+owner.toLowerCase()+':'+encodeURIComponent(repo.full_name)+':'+repo.id;
 const goodStates=['success','failure','running','empty','other'];
-function validActionEvidence(e){return e.state==='empty'?e.run==null:goodStates.includes(e.state)&&!!e.run&&validRunFields(e.run)&&consistentRun(e.run)&&runState(e.run)===e.state;}
+function validActionEvidence(e){return e.state==='empty'?e.run==null&&e.totalCount===0:goodStates.includes(e.state)&&!!e.run&&validRunFields(e.run)&&consistentRun(e.run)&&runState(e.run)===e.state;}
 function recentTime(t,now){return Number.isFinite(t)&&t<=now&&now-t<86400000;}
 function cleanAction(e,now){
  if(!e||typeof e!=='object')return null;
@@ -119,7 +119,7 @@ function cleanAction(e,now){
  const attempt=recentTime(e.attemptAt??e.checkedAt,now)?(e.attemptAt??e.checkedAt):null;
  if(!good&&attempt===null)return null;
  const run=good&&e.run&&typeof e.run==='object'?{name:e.run.name,head_branch:e.run.head_branch,head_sha:e.run.head_sha,updated_at:e.run.updated_at,html_url:e.run.html_url,status:e.run.status,conclusion:e.run.conclusion}:null;
- const result=good?{repoId:e.repoId,state:e.state,checkedAt:e.checkedAt,resultAt:recentTime(e.resultAt,now)?e.resultAt:e.checkedAt,pushedAt:e.pushedAt,run}:{repoId:e.repoId,state:'error'};
+ const result=good?{repoId:e.repoId,state:e.state,checkedAt:e.checkedAt,resultAt:recentTime(e.resultAt,now)?e.resultAt:e.checkedAt,pushedAt:e.pushedAt,totalCount:e.totalCount,run}:{repoId:e.repoId,state:'error'};
  if(attempt!==null){result.attemptAt=attempt;if(typeof e.error==='string'&&e.error)result.error=e.error.slice(0,400);}
  if(badRun&&attempt!==null&&!result.error)result.error='Saklanan Actions kaydı geçersiz; yeniden sorgulayın.';
  if(!good&&!result.error)return null;
