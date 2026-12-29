@@ -114,3 +114,38 @@ test('Audit 04 empty saved state requires explicit total_count zero, not missing
  const store=memoryStorage();writeActionRecord(store,'x',repo,{...entry,totalCount:0},1000);
  assert(actionFresh(repo,readSavedActions(store,'x',[repo],1100)[repo.full_name],1100));
 });
+
+import {parseRepoLabels,labelKey,repoLabelStorageKey,readRepoLabels,writeRepoLabels,repoLabelCatalog,filterByRepoLabel} from './core.mjs';
+const labelRepo=(owner,id,name)=>({id,name,full_name:owner+'/'+name,private:false,visibility:'public',default_branch:'main'});
+function labelStorage(){const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k),data};}
+test('Repo etiketleri Türkçe büyük/küçük harf ve NFC ile birleşir, sınırlar korunur',()=>{
+ assert.deepEqual(parseRepoLabels(' Atlas, ATLAS, Mobil\n  Aktif , İŞ, iş '),['Atlas','Mobil','Aktif','İŞ']);
+ assert.equal(labelKey('İŞ'),labelKey('iş'));assert.deepEqual(parseRepoLabels(' , \n '),[]);
+ assert.throws(()=>parseRepoLabels('a'.repeat(33)),/32/);assert.throws(()=>parseRepoLabels('a,b,c,d,e,f,g,h,i'),/8/);
+ assert.throws(()=>parseRepoLabels('a\u202eb'),/32/);
+});
+test('Etiketler hesap ve gerçek repo ID ile izole, yeniden adlandırmada korunur',()=>{
+ const store=labelStorage(),r=labelRepo('cisey',1,'a'),renamed=labelRepo('cisey',1,'different'),recreated=labelRepo('cisey',2,'a'),other=labelRepo('other',1,'a');
+ assert(writeRepoLabels(store,'cisey',r,['Atlas'],[]).ok);
+ assert.deepEqual(readRepoLabels(store,'CISEY',renamed),['Atlas']);
+ assert.deepEqual(readRepoLabels(store,'cisey',recreated),[]);assert.deepEqual(readRepoLabels(store,'other',other),[]);
+ assert.throws(()=>repoLabelStorageKey('cisey',{...r,private:true}),/doğrulanamadı/);
+ assert.equal(writeRepoLabels(store,'cisey',r,['Mobil'],[]).reason,'conflict');
+ assert.deepEqual(readRepoLabels(store,'cisey',r),['Atlas']);
+ assert(writeRepoLabels(store,'cisey',r,[],['Atlas']).ok);assert.deepEqual(readRepoLabels(store,'cisey',r),[]);
+});
+test('Grup sayımı ve filtreleri birden fazla etiketi, etiketsizleri ve güvenli anahtarları işler',()=>{
+ const a=labelRepo('cisey',1,'a'),b=labelRepo('cisey',2,'b'),c=labelRepo('cisey',3,'c'),repos=[a,b,c];
+ const get=r=>r.id===1?['Atlas','Mobil']:r.id===2?['ATLAS']:[];
+ assert.deepEqual(repoLabelCatalog(repos,get),{labels:[{key:'atlas',name:'Atlas',count:2},{key:'mobil',name:'Mobil',count:1}],unlabelled:1});
+ assert.deepEqual(filterByRepoLabel(repos,'label:atlas',get),[a,b]);assert.deepEqual(filterByRepoLabel(repos,'untagged',get),[c]);
+ assert.deepEqual(filterByRepoLabel(repos,'all',get),repos);assert.deepEqual(filterByRepoLabel(repos,'label:__proto__',get),[]);
+});
+test('Depolama başarısızlığı veya bozuk veri başarı göstermez',()=>{
+ const store=labelStorage(),r=labelRepo('cisey',1,'a'),k=repoLabelStorageKey('cisey',r);
+ store.setItem(k,'{}');assert.deepEqual(readRepoLabels(store,'cisey',r),[]);
+ store.setItem(k,'["a,b"]');assert.deepEqual(readRepoLabels(store,'cisey',r),[]);
+ assert.equal(writeRepoLabels(null,'cisey',r,['Group'],[]).ok,false);
+ assert.equal(writeRepoLabels({...store,setItem(){throw Error('quota');}},'cisey',r,['Group'],[]).reason,'storage');
+ assert.equal(writeRepoLabels(store,'cisey',r,['Group,another'],[]).reason,'invalid');
+});

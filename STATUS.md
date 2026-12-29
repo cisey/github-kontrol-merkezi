@@ -82,3 +82,11 @@ v1.0.0 için tek seferlik yayın işi kaldırıldı; [yayımlanan sürüm ve not
 
 ## 26 Aralık 2026 – v1.0.1 denetim düzeltmeleri (aday)
 Bağımsız rapor 80810b8 üzerindeki 10 bulgu ayrı dalda ele alındı. [Ayrıntılı kabul matrisi](AUDIT_FIXES_20261226.md). Önceki denetim ve sürüm kayıtları korunur. Onaylı yayın, fiziksel Android ve gerçek GitHub kotası kabulü ayrı.
+
+## 29 Aralık 2026 · v1.1.0-pilot · Kişisel gruplar ve ortak tasarım
+- Taban: ana dal 66a483e; geliştirme ayrı pilot dalında. Canlı yayın / kullanıcı kabulü henüz yapılmadı.
+- Kullanım senaryosu: kartta **Etiketle** → Atlas/Mobil/Aktif gibi bir veya birden çok etiket → grubun menüden veya kart etiketinden seçilmesi; arama, durum ve favori ile bileşik filtre; tarama filtredeki depolarla sınırlı.
+- API yazma, ek API isteği, token, dış bağımlılık veya ücretli hizmet eklenmedi. Etiketler hesap + repo ID bazında yerel tarayıcı verisidir; yeniden adlandırma korunur, yeniden oluşturulan depo eski etiketi almaz. Çok sekmeli güncelleme ve çakışma uyarısı mevcut; Web Locks olmayan ortamda atomik yazma garantisi yoktur. Tarayıcı verileri silinirse etiketler kaybolur.
+- Tasarım standardı: mevcut mavi vurgu, iki tema, 44px etkileşim, belirgin odak, 320/390 mobil tek sütun ve 1366 masaüstü çift sütun. API hata/kota açıklamaları, PWA ve mevcut filtreler korunur.
+- Yerel doğrulama: 64/64 Node birim testi; Chromium Playwright 1.56.1 ile smoke, audit (500 depo, kota, iki sürüm PWA), regression (01–10) ve groups (filtre, hesap/ID, çevrimdışı, çok sekme, klavye/odak, altı ekran/tema) başarılı. Önce/sonra görselleri sentetik veri, gerçek kullanıcı bağımsız kabulü değil. Özel hesap ve fiziksel telefon testi yapılmadı.
+- Ana dal birleştirme ve Pages yayını için kullanıcı onayı gerekir.
