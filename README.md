@@ -1,6 +1,6 @@
 # GitHub Kontrol Merkezi
 
-Türkçe, mobil öncelikli, ücretsiz ve salt okunur kişisel GitHub takip paneli. Sürüm adayı: **v1.0.1**. Uygulama yalnız herkese açık depoları okur; varsayılan hesap cisey. Sunucu, ücretli servis ve kullanıcı token'ı gerektirmez.
+Türkçe, mobil öncelikli, ücretsiz ve salt okunur kişisel GitHub takip paneli. Sürüm adayı: **v1.1.0-pilot** (ana dal yayını değildir). Uygulama yalnız herkese açık depoları okur; varsayılan hesap cisey. Sunucu, ücretli servis ve kullanıcı token'ı gerektirmez.
 
 🌐 **Canlı site:** [https://cisey.github.io/github-kontrol-merkezi/](https://cisey.github.io/github-kontrol-merkezi/)
 
@@ -19,6 +19,7 @@ Panel bu bilgileri doğrudan GitHub’ın REST API’sinden alır. GitHub, köt�
 ## Özellikler
 
 - Depo arama, durum filtreleri, favoriler ve seçili hesap hatırlama.
+- Kişisel repo grupları: kartta Etiketle ile birden fazla etiket ekle, Tüm gruplar menüsünden filtrele; etiketleri düzenle veya boş bırakarak kaldır. Gruplar yalnız bu tarayıcıda, hesap ve gerçek repo ID bazında saklanır; GitHub üzerinde topic/etiket değişikliği veya ek API isteği yapmaz. Seçili grup, arama, Actions durumu ve favorilerle birlikte çalışır.
 - Akıllı Actions taraması, son geçerli kayıt ve hata uyarısı, dal/commit SHA kapsamı.
 - Dal, commit, Actions iş/adımları, açık Issue/PR, Release ve Pages detayları.
 - Sabit SHA karşılaştırması, devir ve denetim belgeleri, kopyalanabilir Markdown özet.
@@ -39,7 +40,7 @@ Aynı origin ve Web Locks destekli sekmeler ortak kota bilgisini paylaşır, ba�
 
 Bakım önceliği yeni özellik değil, gerçek kullanımda görülen hatalar. Fiziksel Android’de kurulum, güncelleme ve çevrimdışı kullanım ile ekran okuyucu kontrolü açık. [Bilinen sınırlamalar](AUDIT_TRACKER.md).
 
-Test: `node --test core.test.mjs`, `node --check app.mjs`, `node --check sw.js`. Chromium: `npm install --no-save --package-lock=false playwright@1.56.1`, `npx playwright install chromium`, `node tests/browser-smoke.mjs`, `node tests/browser-audit.mjs`, `node tests/browser-regression.mjs`. CI kontrollü API yanıtlarıyla çalışır; fiziksel cihaz veya canlı uçtan uca test değildir.
+Test: `node --test core.test.mjs`, `node --check app.mjs`, `node --check sw.js`. Chromium: `npm install --no-save --package-lock=false playwright@1.56.1`, `npx playwright install chromium`, `node tests/browser-smoke.mjs`, `node tests/browser-audit.mjs`, `node tests/browser-regression.mjs`, `node tests/browser-groups.mjs`. CI kontrollü API yanıtlarıyla çalışır; fiziksel cihaz veya canlı uçtan uca test değildir.
 
 ## Denetim ve lisans
 

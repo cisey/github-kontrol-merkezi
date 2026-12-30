@@ -80,3 +80,9 @@ v1.0.0 için tek seferlik yayın işi kaldırıldı; [yayımlanan sürüm ve not
 
 ## 26 Aralık 2026 – v1.0.1 denetim düzeltmeleri (aday)
 Bağımsız rapor 80810b8 üzerindeki 10 bulgu ayrı dalda ele alındı. [Ayrıntılı kabul matrisi](AUDIT_FIXES_20261226.md). Önceki denetim ve sürüm kayıtları korunur. Onaylı yayın, fiziksel Android ve gerçek GitHub kotası kabulü ayrı.
+
+## 29 Aralık 2026 – repo grupları / tasarım pilotu
+**Kullanıcı amacı:** GitHub Control Center'da ilgilenilen projeleri kişisel koleksiyonlara ayırmak; UI ortak tasarım standardına uymalı. Kaynak fikir: [dear-github #74](https://github.com/dear-github/dear-github/issues/74); mevcut uygulamanın genişletilmesidir, oradan kod kopyalanmadı ve talep ödeme garantisi değildir.
+**Kod:** `core.mjs` yerel etiket şeması/normalizasyon/filtre, `app.mjs` UI ve hesap/ID deneyimi, `index.html` etiket dialog/filtre, `style.css` semantik tema ve 44px hedefler. Sürüm kabuğu index/app/sw ve test fixture birlikte 1.1.0. `tests/browser-groups.mjs` sentetik tam kullanım senaryosu. Mevcut 60 birim teste 4 eklendi; hiçbir eski test kaldırılmadı.
+**Karar:** Uygulama yalnız açık repoları okur; etiketler GitHub topics değiştirmez. Uygulama içinden dışa aktar/aktar, toplu etiket düzenleme ve cihazlar arası senkron bu pilotun kapsamı dışında.
+**Doğrulama:** 64 birim, dört Chromium senaryosu başarılı; canlı Pages ve fiziksel kabul bekliyor. Ayrı dalda tut, ana dalı kullanıcının onayı olmadan birleştirme.

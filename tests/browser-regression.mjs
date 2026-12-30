@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
-const root='/github-kontrol-merkezi/',version='1.0.1',cacheName='gkm-shell-v'+version+'-footer';
+const root='/github-kontrol-merkezi/',version='1.1.0',cacheName='gkm-shell-v'+version+'-footer';
 const names=['index.html','app.mjs','core.mjs','style.css','sw.js','manifest.webmanifest','icon-192.svg','icon-512.svg','icon-maskable.svg'];
 const mime={html:'text/html',mjs:'text/javascript',js:'text/javascript',css:'text/css',webmanifest:'application/manifest+json',svg:'image/svg+xml'};
 let differentHtml=false,htmlUnavailable=false;

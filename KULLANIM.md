@@ -18,3 +18,7 @@ Kalan API isteği, GitHub’dan kaç sorgu daha yapılabileceğini gösterir. Ya
 - Hata varsa cihaz/tarayıcı, sürüm, ekran görüntüsü, hangi adım ve hata mesajını not et. Token, gizli veri veya tüm tarayıcı depolamasını paylaşma.
 
 Bu liste yapılmış fiziksel test değil, kullanıcı kabul adımlarıdır. Veriyi temizlemek veya uygulamayı kaldırmak yerel favori ve kayıtları silebilir. Kota dolarsa gösterilen süreyi bekle; başka IP'deki tüketim kontrol edilemez.
+
+## Kişisel gruplar (v1.1.0 pilot)
+
+Depolar kartındaki **Etiketle** düğmesiyle Atlas, Mobil, Aktif gibi birden fazla etiket yaz. Virgül veya yeni satırla ayır. Aynı etiket birden fazla depoyu bir grup altında toplar; **Tüm gruplar** menüsü veya karttaki etiket düğmesiyle grubu seç. Durum, arama ve favori filtreleri birlikte uygulanır; Akıllı tara ve yenileme yalnız filtredeki depoları tarar. Etiketleri boş bırakarak kaldırabilirsin. Kaydedilen etiketler bu tarayıcıya ve seçili GitHub hesabına özeldir; hesaplar ayrıdır. Tarayıcı site verileri temizlenirse etiketler silinir. GitHub reposunun kendisi değişmez ve etiket işlemleri API kotası kullanmaz.

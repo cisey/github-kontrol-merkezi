@@ -1,5 +1,12 @@
 # Değişiklik geçmişi
 
+## v1.1.0-pilot (29 Aralık 2026, yayın adayı)
+
+- Yerel, hesap ve repo ID bazlı grup/etiket oluşturma, karttan ve menüden filtreleme, düzenleme ve kaldırma.
+- Çok sekmeli eşzamanlı düzenleme çakışma uyarısı; etiketleme ağ isteği yapmaz.
+- Ortak tasarım: semantik açık/koyu renkler, 44 px kontroller, mobil tek ve masaüstü çift sütun; eski Actions/kota/PWA davranışı korunur.
+
+
 ## v1.0.1 — 2026-12-26 (denetim sonrası aday)
 - Bağımsız 26 Aralık raporu 01–10: dal/Actions güncelliği, sayısal depo kimliği, kısmi PWA kabuğu, Actions kanıtı, Markdown ve ön sürüm, public görünürlük, kota, süre sonu, mobil taşma ve sayfalama güvenliği.
 - Kimliksiz eski sonuçlar ve eski snapshot yeniden sorgu ister; favori anahtarları değişmedi. Yayın ve gerçek cihaz kabulü ayrı.

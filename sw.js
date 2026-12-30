@@ -1,9 +1,9 @@
-const VERSION='1.0.1',CACHE='gkm-shell-v'+VERSION+'-footer';
+const VERSION='1.1.0',CACHE='gkm-shell-v'+VERSION+'-footer';
 const SHELL=['./','./index.html','./app.mjs?v='+VERSION,'./core.mjs?v='+VERSION,'./style.css?v='+VERSION,'./manifest.webmanifest','./icon-192.svg','./icon-512.svg','./icon-maskable.svg'];
 const scope=self.registration.scope,urls=new Set(SHELL.map(p=>new URL(p,scope).href));
 const htmlKeys=['./index.html','./'].map(p=>new URL(p,scope).href);
 async function sameVersion(response){if(!response?.ok)return false;try{const html=await response.clone().text();return html.includes('src="app.mjs?v='+VERSION+'"')&&html.includes('href="style.css?v='+VERSION+'"');}catch{return false;}}
-function recovery(){return new Response('<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GitHub Kontrol Merkezi</title><main style="max-width:35rem;margin:3rem auto;padding:1rem;font:16px system-ui"><h1>Uygulama kabuğu eksik</h1><p>Bağlantınızı açıp sayfayı yeniden yükleyin. Yeni bir sürüm bekliyorsa güncelleme tamamlandıktan sonra tekrar deneyin. Yerel favorileriniz silinmedi.</p><p><a href="./">Yeniden dene</a></p></main></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});}
+function recovery(){return new Response('<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GitHub Kontrol Merkezi</title><main style="max-width:35rem;margin:3rem auto;padding:1rem;font:16px system-ui"><h1>Uygulama kabuğu eksik</h1><p>Bağlantınızı açıp sayfayı yeniden yükleyin. Yeni bir sürüm bekliyorsa güncelleme tamamlandıktan sonra tekrar deneyin. Yerel favorileriniz ve etiketleriniz silinmedi.</p><p><a href="./">Yeniden dene</a></p></main></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});}
 async function restoreNavigation(){
  const cache=await caches.open(CACHE);
  for(const key of htmlKeys){const response=await cache.match(key);if(await sameVersion(response)){for(const other of htmlKeys)if(other!==key&&!(await sameVersion(await cache.match(other))))try{await cache.put(other,response.clone());}catch{}return response;}}

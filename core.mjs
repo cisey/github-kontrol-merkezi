@@ -251,3 +251,56 @@ export function validateEndpoint(url,data){
 }
 
 export function rustScanSummary(total,attempted,verified,partial,failed){return 'Denendi: '+attempted+'/'+total+' · Doğrulandı: '+verified+' · Kısmi: '+partial+' · Doğrulanamadı: '+failed+' · Henüz denenmedi: '+(total-attempted);}
+// Personal labels are browser-local metadata, isolated by account and immutable repo ID.
+// A rename retains labels; deleting and recreating the same name does not.
+export const MAX_REPO_LABELS=8,MAX_LABEL_LENGTH=32;
+export const labelKey=label=>label.normalize('NFC').toLocaleLowerCase('tr-TR');
+export function parseRepoLabels(input){
+ if(typeof input!=='string'||input.length>1024)throw Error('Etiket metni çok uzun.');
+ const result=[],seen=new Set();
+ for(const part of input.split(/[,\n]/)){
+  const label=part.normalize('NFC').trim().replace(/\s+/g,' ');
+  if(!label)continue;
+  if(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(label)||[...label].length>MAX_LABEL_LENGTH)throw Error('Her etiket en fazla 32 karakter olmalı.');
+  const key=labelKey(label);if(seen.has(key))continue;seen.add(key);result.push(label);
+  if(result.length>MAX_REPO_LABELS)throw Error('Bir depoya en fazla 8 etiket eklenebilir.');
+ }
+ return result;
+}
+export function repoLabelStorageKey(owner,repo){
+ if(!validOwner(owner)||!validRepo(repo,owner))throw Error('Depo kimliği doğrulanamadı.');
+ return 'gkm-repo-label-v1:'+owner.toLowerCase()+':'+repo.id;
+}
+export function readRepoLabels(storage,owner,repo){
+ try{
+  const raw=storage?.getItem(repoLabelStorageKey(owner,repo));if(raw==null)return [];
+  const values=JSON.parse(raw);if(!Array.isArray(values)||values.length>MAX_REPO_LABELS||values.some(x=>typeof x!=='string'||x.includes(',')||x.includes('\n')))return [];
+  return parseRepoLabels(values.join(','));
+ }catch{return [];}
+}
+export function writeRepoLabels(storage,owner,repo,labels,expected){
+ try{
+  if(!storage)return {ok:false,reason:'storage'};
+  const key=repoLabelStorageKey(owner,repo);
+  if(!Array.isArray(labels)||labels.some(x=>typeof x!=='string'||x.includes(',')||x.includes('\n')))return {ok:false,reason:'invalid'};
+  const next=parseRepoLabels(labels.join(','));
+  if(JSON.stringify(readRepoLabels(storage,owner,repo))!==JSON.stringify(expected))return {ok:false,reason:'conflict'};
+  if(next.length)storage.setItem(key,JSON.stringify(next));else storage.removeItem(key);
+  return {ok:true,labels:next};
+ }catch{return {ok:false,reason:'storage'};}
+}
+export function repoLabelCatalog(repos,getLabels){
+ const counts=new Map();let unlabelled=0;
+ for(const repo of repos){
+  const labels=getLabels(repo);if(!labels.length)unlabelled++;
+  for(const name of labels){const key=labelKey(name),old=counts.get(key);if(old)old.count++;else counts.set(key,{key,name,count:1});}
+ }
+ return {labels:[...counts.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr-TR')),unlabelled};
+}
+export function filterByRepoLabel(repos,selected,getLabels){
+ if(selected==='all')return repos;
+ if(selected==='untagged')return repos.filter(r=>!getLabels(r).length);
+ if(!selected.startsWith('label:'))return [];
+ const key=selected.slice(6);
+ return repos.filter(r=>getLabels(r).some(x=>labelKey(x)===key));
+}
